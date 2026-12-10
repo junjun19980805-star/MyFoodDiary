@@ -22,7 +22,6 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-    /* 離線 CDN 備援基礎樣式 */
     .hidden { display: none !important; }
     .flex { display: flex; }
     .flex-col { flex-direction: column; }
@@ -452,7 +451,6 @@
         <button onclick="openManualAddModal()" class="touch-btn bg-theme text-white px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-xs active:scale-95 transition">立刻記錄</button>
       </div>
 
-      <!-- 隨機時光回憶抽屜 -->
       <div class="bg-white p-4 rounded-3xl border border-[#EAE3D9] shadow-xs space-y-2.5">
         <div class="flex items-center justify-between">
           <h3 class="text-xs font-bold text-main tracking-wide flex items-center"><i class="fa-solid fa-dice text-theme mr-1.5"></i> 翻開一張時光回憶</h3>
@@ -461,7 +459,6 @@
         <div id="randomMemoryBox" class="bg-[#FAF8F5] p-3 rounded-2xl border border-[#F0EBE3]"></div>
       </div>
 
-      <!-- 去年的今天回顧卡片 -->
       <div class="bg-white p-4 rounded-3xl border border-[#EAE3D9] shadow-xs space-y-2.5">
         <div class="flex items-center justify-between">
           <h3 class="text-xs font-bold text-main tracking-wide flex items-center"><i class="fa-solid fa-calendar-day text-theme mr-1.5"></i> 去年的今天</h3>
@@ -470,7 +467,6 @@
         <div id="onThisDayBox" class="bg-[#FAF8F5] p-3 rounded-2xl border border-[#F0EBE3]"></div>
       </div>
 
-      <!-- 探索回憶統計 -->
       <div class="bg-white p-4 rounded-3xl border border-[#EAE3D9] shadow-xs space-y-3.5">
         <div class="flex items-center justify-between border-b border-[#F5F0E8] pb-2">
           <h3 class="text-xs font-bold text-main tracking-wide flex items-center"><i class="fa-solid fa-compass mr-1.5 text-theme"></i> 探索生活足跡統計</h3>
@@ -503,7 +499,6 @@
         </div>
       </div>
 
-      <!-- 最近造訪回憶 -->
       <div class="space-y-2">
         <div class="flex items-center justify-between">
           <h3 class="text-xs font-bold text-main tracking-wide flex items-center"><i class="fa-solid fa-clock-rotate-left mr-1.5 text-theme"></i> 最近造訪的回憶</h3>
@@ -524,7 +519,16 @@
           <input type="text" id="homeSearchInput" placeholder="搜尋想念的店名、景點、地址..." oninput="handleSearch(this.value)" class="w-full text-xs outline-none bg-transparent py-1 font-medium text-main" />
           <button onclick="clearSearch()" id="clearSearchBtn" class="touch-btn hidden text-gray-400 hover:text-gray-600 p-1 text-xs"><i class="fa-solid fa-circle-xmark"></i></button>
         </div>
-        <div id="mapCategoryChips" class="flex space-x-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+        <div class="flex items-center space-x-1.5">
+          <button type="button" id="mapPickModeBtn" onclick="toggleMapPickMode()" class="touch-btn bg-white/95 text-main border border-[#EAE3D9] text-[11px] px-2.5 py-1 rounded-full font-bold whitespace-nowrap shadow-xs flex items-center space-x-1 transition active:scale-95">
+            <i class="fa-solid fa-map-pin text-theme"></i><span>點地圖記一篇</span>
+          </button>
+          <div id="mapCategoryChips" class="flex space-x-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1"></div>
+        </div>
+        <div id="mapPickHintBar" class="hidden bg-theme text-white text-[11px] font-bold px-3 py-1.5 rounded-xl shadow-md flex items-center justify-between">
+          <span>👆 請點擊地圖上的任意位置來新增日記</span>
+          <button type="button" onclick="toggleMapPickMode(false)" class="underline text-[10px] ml-2">取消</button>
+        </div>
         <div id="searchResultsCard" class="hidden mt-1 bg-white rounded-2xl shadow-xl border border-[#EAE3D9] max-h-72 overflow-y-auto p-2 space-y-1.5"></div>
       </div>
       <div id="mapOfflineFallback" class="hidden absolute inset-0 z-[850] bg-[#FAF8F5] flex flex-col items-center justify-center p-6 text-center space-y-2">
@@ -532,7 +536,7 @@
         <h3 class="font-bold text-main text-sm">目前為離線狀態</h3>
         <p class="text-xs text-sub leading-relaxed max-w-xs">地圖圖資與線上地址搜尋需連接網路，您仍可切換至「點點滴滴」、「日記列表」或「心願清單」瀏覽與編輯所有紀錄。</p>
       </div>
-      <div id="unmappedNoticeBar" class="hidden absolute top-28 left-4 right-4 z-[900] bg-white/95 backdrop-blur border border-[#EAE3D9] rounded-2xl p-2.5 shadow-md flex items-center justify-between text-xs">
+      <div id="unmappedNoticeBar" class="hidden absolute top-32 left-4 right-4 z-[900] bg-white/95 backdrop-blur border border-[#EAE3D9] rounded-2xl p-2.5 shadow-md flex items-center justify-between text-xs">
         <span class="text-sub flex items-center"><i class="fa-solid fa-circle-exclamation text-amber-500 mr-1.5"></i><span id="unmappedCountText">0 個地點尚無座標</span></span>
         <button onclick="selectedDiaryStoreId = null; switchTab('list')" class="text-theme font-bold underline text-[11px]">去清單查看 →</button>
       </div>
@@ -654,6 +658,14 @@
           <div><label class="block text-sub font-medium mb-0.5">城市 / 縣市</label><input type="text" id="inputWishCity" placeholder="例如: 台南市" class="w-full bg-[#FAF8F5] border border-[#EAE3D9] rounded-xl p-2 outline-none" /></div>
         </div>
         <div><label class="block text-sub font-medium mb-0.5">詳細地址 / 位置備忘 (選填)</label><input type="text" id="inputWishAddress" placeholder="輸入約略位置或交通指南" class="w-full bg-[#FAF8F5] border border-[#EAE3D9] rounded-xl p-2 outline-none" /></div>
+        <div class="bg-[#FAF8F5] p-2.5 rounded-xl border border-[#EAE3D9] space-y-1.5">
+          <div class="flex justify-between items-center">
+            <label class="font-bold text-main text-[11px]">📍 座標（讓距離排序更精準，可選填）</label>
+            <button type="button" onclick="searchWishCoords()" class="touch-btn text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-300 px-2 py-0.5 rounded-lg font-bold">🪄 依地址免費抓座標</button>
+          </div>
+          <input type="text" id="inputWishCoords" placeholder="留空則依縣市概估，或輸入 22.9886, 120.1983" class="w-full bg-white border border-[#EAE3D9] rounded-lg p-1.5 text-xs font-mono outline-none" />
+          <p id="wishGeoStatus" class="hidden text-[10px] font-bold text-emerald-700"></p>
+        </div>
         <div><label class="block font-bold text-main mb-1">想去的原因 / 必點清單 / 備忘筆記</label><textarea id="inputWishReason" rows="3" placeholder="例如: 聽說秋天楓葉超級美、必點招牌鮮魚湯..." class="w-full bg-[#FAF8F5] border border-[#EAE3D9] rounded-xl p-2.5 leading-relaxed outline-none"></textarea></div>
         <div class="space-y-1"><label class="block font-bold text-main">標籤分類 (逗號分隔)</label><input type="text" id="inputWishTags" placeholder="賞楓, 散步, 私房甜點" class="w-full bg-[#FAF8F5] border border-[#EAE3D9] rounded-xl p-2 outline-none" /><div id="wishFrequentTagChips" class="flex flex-wrap gap-1.5 pt-1"></div></div>
       </div>
@@ -665,9 +677,9 @@
     </div>
   </div>
 
-  <!-- 記錄日記彈窗 -->
+  <!-- 記錄日記彈窗（含免費開源雙引擎查詢＋候選清單＋內建迷你地圖點選拖曳） -->
   <div id="entryModal" class="hidden fixed inset-0 bg-black/60 z-[2000] flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-md max-h-[90dvh] rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden">
+    <div class="bg-white w-full sm:max-w-md max-h-[92dvh] rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-[#EAE3D9] flex justify-between items-center bg-[#FAF8F5]">
         <div><h3 class="font-bold text-main text-sm" id="modalMainTitle">記錄回憶足跡</h3><p class="text-[10px] text-theme" id="modalSubTitle">記下此時此刻的感動</p></div>
         <button onclick="closeModal()" class="touch-btn text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
@@ -679,17 +691,35 @@
             <div><label class="block text-sub font-medium text-[10px] mb-0.5">國家</label><input type="text" id="inputCountry" placeholder="國家" class="w-full bg-white border border-[#E0D7CC] rounded-lg p-1.5 text-xs outline-none" /></div>
             <div><label class="block text-sub font-medium text-[10px] mb-0.5">城市 / 縣市</label><input type="text" id="inputCity" placeholder="縣市 (例: 新竹市)" class="w-full bg-white border border-[#E0D7CC] rounded-lg p-1.5 text-xs outline-none" /></div>
           </div>
-          <div><label class="block text-sub font-medium text-[10px] mb-0.5">詳細地址 (建議填寫，定位更精準)</label><input type="text" id="inputStoreAddress" placeholder="輸入路名、門牌 (例: 北門街35號)" class="w-full bg-white border border-[#E0D7CC] rounded-lg p-1.5 text-xs outline-none" /></div>
-          <button type="button" onclick="autoSearchRestaurantLocation()" class="touch-btn w-full bg-theme-light text-theme border border-theme py-2 rounded-xl font-bold text-xs transition shadow-xs flex items-center justify-center space-x-1.5 active:scale-95"><i class="fa-solid fa-magnifying-glass-location text-sm"></i><span>方法一：自動查找地點 (地址優先)</span></button>
+          <div><label class="block text-sub font-medium text-[10px] mb-0.5">詳細地址 (建議填寫，免費開源搜尋更精準)</label><input type="text" id="inputStoreAddress" placeholder="輸入路名、門牌 (例: 北門街35號)" class="w-full bg-white border border-[#E0D7CC] rounded-lg p-1.5 text-xs outline-none" /></div>
+
+          <button type="button" onclick="autoSearchRestaurantLocation()" class="touch-btn w-full bg-theme-light text-theme border border-theme py-2 rounded-xl font-bold text-xs transition shadow-xs flex items-center justify-center space-x-1.5 active:scale-95">
+            <i class="fa-solid fa-magnifying-glass-location text-sm"></i><span>方法一：免費開源搜尋座標 (地址優先＋候選清單)</span>
+          </button>
+
+          <!-- 開源雙引擎搜尋候選清單 -->
+          <div id="modalGeoCandidates" class="hidden bg-white rounded-xl border border-[#E0D7CC] p-2 space-y-1 max-h-44 overflow-y-auto"></div>
+
           <div class="bg-white/95 p-2.5 rounded-xl border border-[#E0D7CC] space-y-2">
-            <div class="flex justify-between items-center"><label class="font-bold text-main text-[11px]">📍 方法二：座標定位 (自動抓取或手動貼上)</label><button type="button" onclick="pasteFromClipboard()" class="text-theme font-bold text-[10px] underline">貼上剪貼簿</button></div>
-            <button type="button" onclick="smartFetchCoordsFromAddress()" class="touch-btn w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 py-1.5 rounded-lg font-bold text-[11px] flex items-center justify-center space-x-1 shadow-xs active:scale-95 transition"><i class="fa-solid fa-wand-magic-sparkles text-[10px] text-emerald-600"></i><span>🪄 依上方地址智慧取得座標 (免費自動填入)</span></button>
+            <div class="flex justify-between items-center"><label class="font-bold text-main text-[11px]">📍 方法二：座標微調 / 小地圖點選 / 貼上</label><button type="button" onclick="pasteFromClipboard()" class="text-theme font-bold text-[10px] underline">貼上剪貼簿</button></div>
+            <button type="button" onclick="smartFetchCoordsFromAddress()" class="touch-btn w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 py-1.5 rounded-lg font-bold text-[11px] flex items-center justify-center space-x-1 shadow-xs active:scale-95 transition"><i class="fa-solid fa-wand-magic-sparkles text-[10px] text-emerald-600"></i><span>🪄 依上方地址自動清理並免費換算座標</span></button>
             <div class="flex items-center space-x-1.5">
-              <input type="text" id="inputCoords" placeholder="例: 24.8085, 120.9712" oninput="handleManualCoordsInput(this.value)" class="flex-1 bg-[#FAF8F5] border border-gray-200 rounded-lg p-1.5 text-xs outline-none font-mono" />
-              <button type="button" onclick="applyManualCoordsNow()" class="touch-btn bg-theme-light text-theme border border-theme px-3 py-1.5 rounded-lg font-bold text-[11px] whitespace-nowrap active:scale-95">強制鎖定此座標</button>
+              <input type="text" id="inputCoords" placeholder="例: 24.8085, 120.9712 或貼地圖連結" oninput="handleManualCoordsInput(this.value)" class="flex-1 bg-[#FAF8F5] border border-gray-200 rounded-lg p-1.5 text-xs outline-none font-mono" />
+              <button type="button" onclick="applyManualCoordsNow()" class="touch-btn bg-theme-light text-theme border border-theme px-3 py-1.5 rounded-lg font-bold text-[11px] whitespace-nowrap active:scale-95">鎖定座標</button>
             </div>
-            <p class="text-[9px] text-sub">💡 可按上方綠色按鈕自動算座標，亦可自行手動修改數值或貼上 Google 座標</p>
+            <!-- 內建迷你地圖點選／拖曳圖釘 -->
+            <button type="button" id="toggleMiniMapBtn" onclick="toggleEntryMiniMap()" class="touch-btn w-full bg-[#FAF8F5] hover:bg-theme-light text-main border border-[#EAE3D9] py-1.5 rounded-lg font-bold text-[11px] flex items-center justify-center space-x-1.5 transition">
+              <i class="fa-solid fa-map-pin text-theme"></i><span>🗺️ 展開內建小地圖（直接點選或拖曳圖釘）</span>
+            </button>
+            <div id="entryMiniMapBox" class="hidden space-y-1.5 pt-1">
+              <div id="entryMiniMap" class="rounded-xl overflow-hidden border border-[#EAE3D9]" style="height: 190px; width: 100%;"></div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[9px] text-sub">👆 點擊地圖或拖曳紅點即可微調位置</span>
+                <button type="button" onclick="reverseFillAddressFromPending()" class="touch-btn text-[10px] bg-theme-light text-theme px-2 py-0.5 rounded-lg font-bold whitespace-nowrap">🔄 依圖釘補填路名</button>
+              </div>
+            </div>
           </div>
+
           <button type="button" onclick="autoLocateCurrentSpot()" class="touch-btn w-full bg-theme-light text-theme border border-theme py-2 rounded-xl font-bold text-xs transition shadow-xs flex items-center justify-center space-x-1.5 active:scale-95"><i class="fa-solid fa-location-crosshairs text-sm"></i><span>方法三：系統自動定位目前位置 (我在現場)</span></button>
           <p id="geoStatusText" class="text-[10px] text-center font-bold text-sub pt-0.5"></p>
         </div>
@@ -721,11 +751,6 @@
       </div>
     </div>
   </div>
-<!-- ====== 第 1 段結束，請回覆「繼續」取得第 2 段並貼在此處下方 ====== -->
-
-
-
-
   <!-- IndexedDB 本機資料庫與回收桶／還原點核心 -->
   <script>
     let db; const DB_NAME = "FreeFoodDiaryDB_v12"; const STORE_NAME = "restaurants";
@@ -828,7 +853,9 @@
     let selectedWishCities = new Set(), selectedDiaryCities = new Set(), currentCityModalContext = 'diary';
     let selectedWishTags = new Set(), selectedDiaryTags = new Set(), currentTagModalContext = 'diary';
     let wishSortByDistance = false, wishUserLocation = null;
-    let map, markersLayer, currentModalMode = 'CREATE', editingStoreId = null, editingVisitId = null;
+    let map, markersLayer, mapPickMode = false, mapTempPickMarker = null;
+    let entryMiniMap = null, entryMiniMarker = null, currentGeoCandidates = [];
+    let currentModalMode = 'CREATE', editingStoreId = null, editingVisitId = null;
     let currentRatingValue = 4.5, uploadedPhotosList = [], pendingLocation = null;
     let selectedYearFilter = "all", selectedMapCategory = "all", selectedDiaryStoreId = null;
     let pendingImportPayload = null, deferredPWAInstallPrompt = null;
@@ -911,7 +938,45 @@
         map = L.map('map', { zoomControl: false }).setView([24.8138, 120.9675], 12);
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
         markersLayer = L.layerGroup().addTo(map);
+        map.on('click', onMainMapClick);
       } catch(e) {}
+    }
+
+    function toggleMapPickMode(forceState) {
+      mapPickMode = typeof forceState === 'boolean' ? forceState : !mapPickMode;
+      const btn = document.getElementById("mapPickModeBtn"), hint = document.getElementById("mapPickHintBar");
+      if (btn) {
+        btn.className = mapPickMode
+          ? "touch-btn bg-theme text-white border border-theme text-[11px] px-2.5 py-1 rounded-full font-bold whitespace-nowrap shadow-xs flex items-center space-x-1 transition active:scale-95"
+          : "touch-btn bg-white/95 text-main border border-[#EAE3D9] text-[11px] px-2.5 py-1 rounded-full font-bold whitespace-nowrap shadow-xs flex items-center space-x-1 transition active:scale-95";
+      }
+      if (hint) hint.classList.toggle("hidden", !mapPickMode);
+      if (!mapPickMode && mapTempPickMarker && map) { map.removeLayer(mapTempPickMarker); mapTempPickMarker = null; }
+    }
+
+    function onMainMapClick(e) {
+      if (!mapPickMode || !map || typeof L === 'undefined') return;
+      const lat = e.latlng.lat, lng = e.latlng.lng;
+      if (mapTempPickMarker) map.removeLayer(mapTempPickMarker);
+      mapTempPickMarker = L.marker([lat, lng]).addTo(map);
+      mapTempPickMarker.bindPopup(`
+        <div style="font-family:-apple-system,sans-serif;text-align:center;min-width:165px;">
+          <div style="font-weight:bold;font-size:12px;color:#18181B;margin-bottom:4px;">📍 已選取地圖位置</div>
+          <div style="font-size:10px;color:#71717A;font-family:monospace;margin-bottom:6px;">${lat.toFixed(5)}, ${lng.toFixed(5)}</div>
+          <button onclick="openModalAtCoords(${lat}, ${lng})" class="touch-btn" style="width:100%;background:#9C95DB;color:#fff;border:none;border-radius:8px;padding:6px 8px;font-size:11px;font-weight:bold;">✍️ 在此處寫一篇日記</button>
+        </div>
+      `).openPopup();
+    }
+
+    function openModalAtCoords(lat, lng) {
+      toggleMapPickMode(false);
+      openManualAddModal();
+      pendingLocation = { lat: Number(lat), lng: Number(lng) };
+      document.getElementById("inputCoords").value = `${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)}`;
+      document.getElementById("geoStatusText").innerText = `✅ 已從主地圖選點帶入座標 (${Number(lat).toFixed(4)}, ${Number(lng).toFixed(4)})`;
+      document.getElementById("geoStatusText").className = "text-[10px] text-center font-bold text-green-600";
+      toggleEntryMiniMap(true);
+      reverseFillAddressFromPending(true);
     }
 
     function initOfflineListeners() {
@@ -944,37 +1009,18 @@
     }
 
     // ==================== 備份提醒與一鍵分享 ====================
-    function formatDateYMD(ts) {
-      const d = new Date(ts);
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-    function formatDateTimeFull(ts) {
-      const d = new Date(ts);
-      return `${formatDateYMD(ts)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-    }
-    function markBackupCompleted() {
-      localStorage.setItem("diary_last_backup_at", String(Date.now()));
-      localStorage.removeItem("diary_backup_remind_dismissed_at");
-      updateBackupReminderUI();
-    }
-    function dismissBackupReminder() {
-      localStorage.setItem("diary_backup_remind_dismissed_at", String(Date.now()));
-      const b = document.getElementById("backupReminderBanner"); if (b) b.classList.add("hidden");
-    }
+    function formatDateYMD(ts) { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+    function formatDateTimeFull(ts) { const d = new Date(ts); return `${formatDateYMD(ts)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
+    function markBackupCompleted() { localStorage.setItem("diary_last_backup_at", String(Date.now())); localStorage.removeItem("diary_backup_remind_dismissed_at"); updateBackupReminderUI(); }
+    function dismissBackupReminder() { localStorage.setItem("diary_backup_remind_dismissed_at", String(Date.now())); const b = document.getElementById("backupReminderBanner"); if (b) b.classList.add("hidden"); }
     function updateBackupReminderUI() {
       const lastTs = localStorage.getItem("diary_last_backup_at") ? Number(localStorage.getItem("diary_last_backup_at")) : null;
       const firstTs = localStorage.getItem("diary_first_seen_at") ? Number(localStorage.getItem("diary_first_seen_at")) : Date.now();
       const dismissedTs = localStorage.getItem("diary_backup_remind_dismissed_at") ? Number(localStorage.getItem("diary_backup_remind_dismissed_at")) : 0;
-      const now = Date.now();
-      let daysSinceBackup = null, statusText = "尚未備份過";
-      if (lastTs) {
-        daysSinceBackup = Math.floor((now - lastTs) / 86400000);
-        statusText = `${formatDateYMD(lastTs)}（${daysSinceBackup === 0 ? '今天' : `${daysSinceBackup} 天前`}）`;
-      }
+      const now = Date.now(); let daysSinceBackup = null, statusText = "尚未備份過";
+      if (lastTs) { daysSinceBackup = Math.floor((now - lastTs) / 86400000); statusText = `${formatDateYMD(lastTs)}（${daysSinceBackup === 0 ? '今天' : `${daysSinceBackup} 天前`}）`; }
       const mEl = document.getElementById("backupMenuLastDate"), sEl = document.getElementById("storageLastBackupText");
-      if (mEl) mEl.innerText = `上次備份：${statusText}`;
-      if (sEl) sEl.innerText = statusText;
-
+      if (mEl) mEl.innerText = `上次備份：${statusText}`; if (sEl) sEl.innerText = statusText;
       const needsRemind = lastTs ? (daysSinceBackup >= BACKUP_REMIND_DAYS) : (Math.floor((now - firstTs) / 86400000) >= BACKUP_REMIND_DAYS);
       const recentlyDismissed = dismissedTs && (now - dismissedTs) < (3 * 86400000);
       const dot = document.getElementById("backupHeaderDot"); if (dot) dot.classList.toggle("hidden", !needsRemind);
@@ -987,15 +1033,12 @@
         } else banner.classList.add("hidden");
       }
     }
-    function buildBackupPayload() {
-      return { version: "v24_pwa_trash_webp", exportDate: new Date().toISOString(), restaurants: appData, wishlists: wishlists };
-    }
+    function buildBackupPayload() { return { version: "v25_opensource_map_picker", exportDate: new Date().toISOString(), restaurants: appData, wishlists: wishlists }; }
     function exportData() {
       const blob = new Blob([JSON.stringify(buildBackupPayload(), null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob), a = document.createElement("a");
       a.href = url; a.download = `我的點點滴滴_手帳與心願備份_${new Date().toISOString().split("T")[0]}.json`; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 3000);
-      markBackupCompleted(); showToast("✅ 已匯出備份檔並更新備份日期！");
+      setTimeout(() => URL.revokeObjectURL(url), 3000); markBackupCompleted(); showToast("✅ 已匯出備份檔並更新備份日期！");
     }
     async function shareBackupFile() {
       const filename = `我的點點滴滴_手帳與心願備份_${new Date().toISOString().split("T")[0]}.json`;
@@ -1004,25 +1047,17 @@
       try {
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({ title: "我的點點滴滴 · 手帳備份檔", text: `生活足跡手帳備份（共 ${appData.length} 個地點、${wishlists.length} 筆心願）`, files: [file] });
-          markBackupCompleted(); showToast("✅ 備份檔分享完成，已記錄本次備份日期！");
-          return;
+          markBackupCompleted(); showToast("✅ 備份檔分享完成，已記錄本次備份日期！"); return;
         }
       } catch (err) { if (err && err.name === 'AbortError') return; }
-      exportData();
-      alert("💡 目前裝置瀏覽器不支援直接喚起檔案分享，已自動下載備份檔，可直接傳送到 LINE、雲端硬碟或檔案 App！");
+      exportData(); alert("💡 目前裝置瀏覽器不支援直接喚起檔案分享，已自動下載備份檔，可直接傳送到 LINE、雲端硬碟或檔案 App！");
     }
 
     // ==================== 回收桶 ====================
-    async function purgeExpiredTrash() {
-      const items = await sysGetAll(TRASH_STORE), now = Date.now();
-      for (const it of items) if (it.expiresAt && it.expiresAt <= now) await sysDelete(TRASH_STORE, it.trashId);
-    }
+    async function purgeExpiredTrash() { const items = await sysGetAll(TRASH_STORE), now = Date.now(); for (const it of items) if (it.expiresAt && it.expiresAt <= now) await sysDelete(TRASH_STORE, it.trashId); }
     async function moveToTrash(type, title, subtitle, payload) {
       const now = Date.now();
-      await sysPut(TRASH_STORE, {
-        trashId: "trash_" + now + "_" + Math.random().toString(36).substr(2, 5),
-        type, title, subtitle, deletedAt: now, expiresAt: now + TRASH_RETENTION_MS, payload: deepClone(payload)
-      });
+      await sysPut(TRASH_STORE, { trashId: "trash_" + now + "_" + Math.random().toString(36).substr(2, 5), type, title, subtitle, deletedAt: now, expiresAt: now + TRASH_RETENTION_MS, payload: deepClone(payload) });
       await updateSystemMenuCounts();
     }
     async function updateSystemMenuCounts() {
@@ -1033,79 +1068,47 @@
     async function openTrashModal() { await purgeExpiredTrash(); document.getElementById("trashModal").classList.remove("hidden"); await renderTrashList(); }
     function closeTrashModal() { document.getElementById("trashModal").classList.add("hidden"); }
     async function renderTrashList() {
-      const container = document.getElementById("trashListContainer");
-      const items = (await sysGetAll(TRASH_STORE)).sort((a, b) => b.deletedAt - a.deletedAt);
+      const container = document.getElementById("trashListContainer"), items = (await sysGetAll(TRASH_STORE)).sort((a, b) => b.deletedAt - a.deletedAt);
       if (!items.length) { container.innerHTML = `<div class="text-center text-sub py-10 text-xs">回收桶目前是空的</div>`; return; }
-      const now = Date.now();
-      const labels = { store: { text: "地點整筆", cls: "bg-red-50 text-red-700" }, visit: { text: "單次造訪", cls: "bg-amber-50 text-amber-800" }, wish: { text: "心願清單", cls: "bg-theme-light text-theme" } };
+      const now = Date.now(), labels = { store: { text: "地點整筆", cls: "bg-red-50 text-red-700" }, visit: { text: "單次造訪", cls: "bg-amber-50 text-amber-800" }, wish: { text: "心願清單", cls: "bg-theme-light text-theme" } };
       container.innerHTML = items.map(it => {
-        const badge = labels[it.type] || { text: "項目", cls: "bg-gray-100 text-sub" };
-        const remainDays = Math.max(1, Math.ceil((it.expiresAt - now) / 86400000));
+        const badge = labels[it.type] || { text: "項目", cls: "bg-gray-100 text-sub" }, remainDays = Math.max(1, Math.ceil((it.expiresAt - now) / 86400000));
         return `
           <div class="bg-[#FAF8F5] p-3 rounded-2xl border border-[#EAE3D9] space-y-2 text-xs">
             <div class="flex justify-between items-start gap-2">
-              <div class="min-w-0">
-                <div class="flex items-center space-x-1.5"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badge.cls}">${badge.text}</span><span class="text-[10px] text-sub">剩餘 ${remainDays} 天</span></div>
-                <h4 class="font-bold text-main text-sm mt-1 truncate">${it.title || '未命名'}</h4>
-                <p class="text-[10px] text-sub truncate">${it.subtitle || ''}</p>
-              </div>
+              <div class="min-w-0"><div class="flex items-center space-x-1.5"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badge.cls}">${badge.text}</span><span class="text-[10px] text-sub">剩餘 ${remainDays} 天</span></div><h4 class="font-bold text-main text-sm mt-1 truncate">${it.title || '未命名'}</h4><p class="text-[10px] text-sub truncate">${it.subtitle || ''}</p></div>
               <span class="text-[9px] text-sub flex-shrink-0">${formatDateTimeFull(it.deletedAt)}</span>
             </div>
-            <div class="flex space-x-2 pt-1">
-              <button onclick="restoreTrashItem('${it.trashId}')" class="touch-btn flex-1 bg-theme text-white py-1.5 rounded-xl font-bold text-xs active:scale-95 transition"><i class="fa-solid fa-rotate-left mr-1"></i> 還原</button>
-              <button onclick="purgeSingleTrashItem('${it.trashId}')" class="touch-btn px-3 bg-white text-red-600 border border-red-200 py-1.5 rounded-xl font-bold text-xs">永久刪除</button>
-            </div>
+            <div class="flex space-x-2 pt-1"><button onclick="restoreTrashItem('${it.trashId}')" class="touch-btn flex-1 bg-theme text-white py-1.5 rounded-xl font-bold text-xs active:scale-95 transition"><i class="fa-solid fa-rotate-left mr-1"></i> 還原</button><button onclick="purgeSingleTrashItem('${it.trashId}')" class="touch-btn px-3 bg-white text-red-600 border border-red-200 py-1.5 rounded-xl font-bold text-xs">永久刪除</button></div>
           </div>`;
       }).join('');
     }
     async function restoreTrashItem(trashId) {
-      const items = await sysGetAll(TRASH_STORE), item = items.find(t => t.trashId === trashId);
-      if (!item) return;
+      const items = await sysGetAll(TRASH_STORE), item = items.find(t => t.trashId === trashId); if (!item) return;
       if (item.type === 'store') {
         const rs = item.payload.store, ex = appData.find(s => s.id === rs.id);
-        if (ex) {
-          const ids = new Set((ex.visits || []).map(v => v.visitId));
-          (rs.visits || []).forEach(v => { if (!ids.has(v.visitId)) ex.visits.push(v); });
-          ex.visits.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0)); await dbPut(ex);
-        } else { await dbPut(rs); appData.unshift(rs); }
+        if (ex) { const ids = new Set((ex.visits || []).map(v => v.visitId)); (rs.visits || []).forEach(v => { if (!ids.has(v.visitId)) ex.visits.push(v); }); ex.visits.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0)); await dbPut(ex); }
+        else { await dbPut(rs); appData.unshift(rs); }
       } else if (item.type === 'visit') {
-        const { storeId, storeMeta, visit } = item.payload;
-        let ts = appData.find(s => s.id === storeId);
-        if (ts) {
-          if (!ts.visits.some(v => v.visitId === visit.visitId)) { ts.visits.push(visit); ts.visits.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0)); await dbPut(ts); }
-        } else { const rec = { ...storeMeta, visits: [visit] }; await dbPut(rec); appData.unshift(rec); }
-      } else if (item.type === 'wish') {
-        const rw = item.payload.wish;
-        if (!wishlists.some(w => w.id === rw.id)) { wishlists.unshift(rw); saveWishlistsToStorage(); }
-      }
-      await sysDelete(TRASH_STORE, trashId);
-      appData = normalizeAppData(await dbGetAll());
+        const { storeId, storeMeta, visit } = item.payload; let ts = appData.find(s => s.id === storeId);
+        if (ts) { if (!ts.visits.some(v => v.visitId === visit.visitId)) { ts.visits.push(visit); ts.visits.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0)); await dbPut(ts); } }
+        else { const rec = { ...storeMeta, visits: [visit] }; await dbPut(rec); appData.unshift(rec); }
+      } else if (item.type === 'wish') { const rw = item.payload.wish; if (!wishlists.some(w => w.id === rw.id)) { wishlists.unshift(rw); saveWishlistsToStorage(); } }
+      await sysDelete(TRASH_STORE, trashId); appData = normalizeAppData(await dbGetAll());
       refreshViews(); renderWishlistView(); updateDashboardStats(); await updateSystemMenuCounts(); await renderTrashList();
       showToast(`✅ 已成功還原「${item.title}」！`);
     }
-    async function purgeSingleTrashItem(trashId) {
-      if (!confirm("確定要永久刪除這筆項目嗎？永久刪除後將無法再還原。")) return;
-      await sysDelete(TRASH_STORE, trashId); await updateSystemMenuCounts(); await renderTrashList();
-    }
-    async function emptyTrashAll() {
-      const items = await sysGetAll(TRASH_STORE); if (!items.length) return;
-      if (!confirm(`確定要清空回收桶內全部 ${items.length} 筆項目嗎？`)) return;
-      await sysClear(TRASH_STORE); await updateSystemMenuCounts(); await renderTrashList();
-    }
+    async function purgeSingleTrashItem(trashId) { if (!confirm("確定要永久刪除這筆項目嗎？")) return; await sysDelete(TRASH_STORE, trashId); await updateSystemMenuCounts(); await renderTrashList(); }
+    async function emptyTrashAll() { const items = await sysGetAll(TRASH_STORE); if (!items.length || !confirm(`確定要清空回收桶內全部 ${items.length} 筆項目嗎？`)) return; await sysClear(TRASH_STORE); await updateSystemMenuCounts(); await renderTrashList(); }
 
     // ==================== 匯入前預覽與時光還原點 ====================
     function computeDatasetStats(restList, wishList) {
-      let visits = 0, photos = 0;
-      (restList || []).forEach(s => { const vs = s.visits || []; visits += vs.length; vs.forEach(v => { photos += getVisitPhotos(v).length; }); });
+      let visits = 0, photos = 0; (restList || []).forEach(s => { const vs = s.visits || []; visits += vs.length; vs.forEach(v => { photos += getVisitPhotos(v).length; }); });
       return { places: (restList || []).length, visits, photos, wishes: (wishList || []).length };
     }
     async function createRestorePoint(reason = "自動建立") {
       const now = Date.now();
-      await sysPut(RESTORE_STORE, {
-        rpId: "rp_" + now + "_" + Math.random().toString(36).substr(2, 4),
-        createdAt: now, reason, stats: computeDatasetStats(appData, wishlists),
-        restaurants: deepClone(appData), wishlists: deepClone(wishlists)
-      });
+      await sysPut(RESTORE_STORE, { rpId: "rp_" + now + "_" + Math.random().toString(36).substr(2, 4), createdAt: now, reason, stats: computeDatasetStats(appData, wishlists), restaurants: deepClone(appData), wishlists: deepClone(wishlists) });
       const all = (await sysGetAll(RESTORE_STORE)).sort((a, b) => b.createdAt - a.createdAt);
       for (let i = MAX_RESTORE_POINTS; i < all.length; i++) await sysDelete(RESTORE_STORE, all[i].rpId);
       await updateSystemMenuCounts();
@@ -1114,42 +1117,26 @@
     function closeRestorePointsModal() { document.getElementById("restorePointsModal").classList.add("hidden"); }
     async function manualCreateRestorePoint() { await createRestorePoint("手動建立還原點"); await renderRestorePointsList(); showToast("✅ 已手動建立時光還原點！"); }
     async function renderRestorePointsList() {
-      const container = document.getElementById("restorePointsListContainer");
-      const items = (await sysGetAll(RESTORE_STORE)).sort((a, b) => b.createdAt - a.createdAt);
+      const container = document.getElementById("restorePointsListContainer"), items = (await sysGetAll(RESTORE_STORE)).sort((a, b) => b.createdAt - a.createdAt);
       if (!items.length) { container.innerHTML = `<div class="text-center text-sub py-10 text-xs">尚無還原點紀錄<br><span class="text-[10px]">匯入資料或執行照片瘦身前會自動建立</span></div>`; return; }
       container.innerHTML = items.map(rp => {
         const st = rp.stats || { places: 0, visits: 0, photos: 0, wishes: 0 };
-        return `
-          <div class="bg-[#FAF8F5] p-3 rounded-2xl border border-[#EAE3D9] space-y-2 text-xs">
-            <div class="flex justify-between items-start gap-2">
-              <div><span class="bg-theme-light text-theme text-[10px] font-bold px-2 py-0.5 rounded-full">${rp.reason}</span><p class="text-[11px] font-bold text-main mt-1">${formatDateTimeFull(rp.createdAt)}</p></div>
-              <button onclick="deleteRestorePoint('${rp.rpId}')" class="text-gray-400 hover:text-red-500 p-1 text-xs" title="刪除還原點"><i class="fa-solid fa-trash-can"></i></button>
-            </div>
-            <p class="text-[10px] text-sub">包含：${st.places} 地點 · ${st.visits} 造訪 · ${st.photos} 照片 · ${st.wishes} 心願</p>
-            <button onclick="restoreFromPoint('${rp.rpId}')" class="touch-btn w-full bg-theme text-white py-1.5 rounded-xl font-bold text-xs active:scale-95 transition"><i class="fa-solid fa-rotate-left mr-1"></i> 回復到此還原點狀態</button>
-          </div>`;
+        return `<div class="bg-[#FAF8F5] p-3 rounded-2xl border border-[#EAE3D9] space-y-2 text-xs"><div class="flex justify-between items-start gap-2"><div><span class="bg-theme-light text-theme text-[10px] font-bold px-2 py-0.5 rounded-full">${rp.reason}</span><p class="text-[11px] font-bold text-main mt-1">${formatDateTimeFull(rp.createdAt)}</p></div><button onclick="deleteRestorePoint('${rp.rpId}')" class="text-gray-400 hover:text-red-500 p-1 text-xs"><i class="fa-solid fa-trash-can"></i></button></div><p class="text-[10px] text-sub">包含：${st.places} 地點 · ${st.visits} 造訪 · ${st.photos} 照片 · ${st.wishes} 心願</p><button onclick="restoreFromPoint('${rp.rpId}')" class="touch-btn w-full bg-theme text-white py-1.5 rounded-xl font-bold text-xs active:scale-95 transition"><i class="fa-solid fa-rotate-left mr-1"></i> 回復到此還原點狀態</button></div>`;
       }).join('');
     }
     async function deleteRestorePoint(rpId) { await sysDelete(RESTORE_STORE, rpId); await updateSystemMenuCounts(); await renderRestorePointsList(); }
     async function restoreFromPoint(rpId) {
-      const items = await sysGetAll(RESTORE_STORE), rp = items.find(x => x.rpId === rpId);
-      if (!rp) return;
+      const items = await sysGetAll(RESTORE_STORE), rp = items.find(x => x.rpId === rpId); if (!rp) return;
       if (!confirm(`確定要回復到「${formatDateTimeFull(rp.createdAt)} (${rp.reason})」的資料狀態嗎？`)) return;
-      await dbClearAllRestaurants();
-      for (const store of normalizeAppData(deepClone(rp.restaurants || []))) await dbPut(store);
-      appData = normalizeAppData(await dbGetAll());
-      wishlists = deepClone(rp.wishlists || []); saveWishlistsToStorage();
-      selectedDiaryStoreId = null; refreshViews(); renderWishlistView(); updateDashboardStats(); pickRandomMemory();
-      closeRestorePointsModal(); alert("✅ 已成功回復至該時光還原點！");
+      await dbClearAllRestaurants(); for (const store of normalizeAppData(deepClone(rp.restaurants || []))) await dbPut(store);
+      appData = normalizeAppData(await dbGetAll()); wishlists = deepClone(rp.wishlists || []); saveWishlistsToStorage();
+      selectedDiaryStoreId = null; refreshViews(); renderWishlistView(); updateDashboardStats(); pickRandomMemory(); closeRestorePointsModal(); alert("✅ 已成功回復至該時光還原點！");
     }
     function openImportPreviewModal(payload) {
-      pendingImportPayload = payload;
-      const st = computeDatasetStats(payload.restaurants, payload.wishlists);
+      pendingImportPayload = payload; const st = computeDatasetStats(payload.restaurants, payload.wishlists);
       document.getElementById("importPreviewFileMeta").innerText = `${payload.fileName}${payload.exportDate ? ' · 匯出於 ' + formatDateYMD(payload.exportDate) : ''}`;
-      document.getElementById("impPrevPlaces").innerText = st.places;
-      document.getElementById("impPrevVisits").innerText = st.visits;
-      document.getElementById("impPrevPhotos").innerText = st.photos;
-      document.getElementById("impPrevWishes").innerText = payload.hasWishlists ? st.wishes : (payload.type === 'gmaps' ? '不變更' : '0');
+      document.getElementById("impPrevPlaces").innerText = st.places; document.getElementById("impPrevVisits").innerText = st.visits;
+      document.getElementById("impPrevPhotos").innerText = st.photos; document.getElementById("impPrevWishes").innerText = payload.hasWishlists ? st.wishes : (payload.type === 'gmaps' ? '不變更' : '0');
       const modeBox = document.getElementById("importModeBox");
       if (payload.type === 'gmaps') modeBox.classList.add("hidden");
       else { modeBox.classList.remove("hidden"); const r = document.querySelector('input[name="importMode"][value="merge"]'); if (r) r.checked = true; }
@@ -1164,16 +1151,11 @@
         await createRestorePoint(type === 'gmaps' ? "匯入 Google Maps 前自動備份" : "匯入備份檔前自動備份");
         const restList = normalizeAppData(deepClone(restaurants || []));
         if (mode === 'replace') {
-          await dbClearAllRestaurants();
-          for (const item of restList) await dbPut(item);
+          await dbClearAllRestaurants(); for (const item of restList) await dbPut(item);
           if (hasWishlists) { wishlists = deepClone(impWishes || []); saveWishlistsToStorage(); }
         } else {
           for (const item of restList) await dbPut(item);
-          if (hasWishlists && Array.isArray(impWishes)) {
-            const m = new Map(wishlists.map(w => [w.id, w]));
-            impWishes.forEach(w => m.set(w.id, w));
-            wishlists = Array.from(m.values()); saveWishlistsToStorage();
-          }
+          if (hasWishlists && Array.isArray(impWishes)) { const m = new Map(wishlists.map(w => [w.id, w])); impWishes.forEach(w => m.set(w.id, w)); wishlists = Array.from(m.values()); saveWishlistsToStorage(); }
         }
         appData = normalizeAppData(await dbGetAll());
         closeImportPreviewModal(); refreshViews(); renderWishlistView(); updateDashboardStats(); pickRandomMemory();
@@ -1183,22 +1165,15 @@
 
     // ==================== 去年的今天 ====================
     function renderOnThisDay() {
-      const box = document.getElementById("onThisDayBox"), badge = document.getElementById("onThisDayDateBadge");
-      if (!box || !badge) return;
-      const now = new Date(), curYear = now.getFullYear();
-      const mm = String(now.getMonth() + 1).padStart(2, '0'), dd = String(now.getDate()).padStart(2, '0');
-      const lastYearDate = `${curYear - 1}-${mm}-${dd}`, mdSuffix = `-${mm}-${dd}`;
-      badge.innerText = lastYearDate;
-
+      const box = document.getElementById("onThisDayBox"), badge = document.getElementById("onThisDayDateBadge"); if (!box || !badge) return;
+      const now = new Date(), curYear = now.getFullYear(), mm = String(now.getMonth() + 1).padStart(2, '0'), dd = String(now.getDate()).padStart(2, '0');
+      const lastYearDate = `${curYear - 1}-${mm}-${dd}`, mdSuffix = `-${mm}-${dd}`; badge.innerText = lastYearDate;
       const exactLast = [], earlier = [];
-      appData.forEach(store => {
-        (store.visits || []).forEach(v => {
-          if (!v.date) return;
-          if (v.date === lastYearDate) exactLast.push({ store, visit: v, yearsAgo: 1 });
-          else if (v.date.endsWith(mdSuffix)) { const y = Number(v.date.substring(0, 4)); if (y && y < curYear) earlier.push({ store, visit: v, yearsAgo: curYear - y }); }
-        });
-      });
-
+      appData.forEach(store => (store.visits || []).forEach(v => {
+        if (!v.date) return;
+        if (v.date === lastYearDate) exactLast.push({ store, visit: v, yearsAgo: 1 });
+        else if (v.date.endsWith(mdSuffix)) { const y = Number(v.date.substring(0, 4)); if (y && y < curYear) earlier.push({ store, visit: v, yearsAgo: curYear - y }); }
+      }));
       const matches = exactLast.length ? exactLast : earlier;
       if (!matches.length) {
         box.innerHTML = `<div class="flex items-center justify-between gap-2 py-1"><p class="text-[11px] text-sub leading-relaxed">去年的今天（${lastYearDate}）還沒有留下足跡，今天正好可以寫一篇給明年的自己！</p><button onclick="openManualAddModal()" class="touch-btn bg-theme-light text-theme border border-theme px-2.5 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap flex-shrink-0">寫一篇</button></div>`;
@@ -1210,18 +1185,12 @@
         return `
           <div class="bg-white p-2.5 rounded-xl border border-[#EAE3D9] space-y-2">
             <div class="flex justify-between items-start gap-2">
-              <div class="min-w-0">
-                <div class="flex items-center space-x-1.5"><span class="bg-theme-light text-theme text-[9px] px-2 py-0.5 rounded-full font-bold">${yearsAgo} 年前的今天</span><span class="text-[10px] text-sub">${store.city || store.country || ''}</span></div>
-                <h4 class="font-bold text-main text-xs mt-1 truncate selectable-text">${store.name}</h4>
-              </div>
+              <div class="min-w-0"><div class="flex items-center space-x-1.5"><span class="bg-theme-light text-theme text-[9px] px-2 py-0.5 rounded-full font-bold">${yearsAgo} 年前的今天</span><span class="text-[10px] text-sub">${store.city || store.country || ''}</span></div><h4 class="font-bold text-main text-xs mt-1 truncate selectable-text">${store.name}</h4></div>
               <div class="text-right flex-shrink-0"><span class="text-amber-500 font-black text-xs">★ ${Number(visit.rating).toFixed(1)}</span><span class="text-[9px] text-sub block">${visit.date}</span></div>
             </div>
             ${photos.length ? `<div onclick="openLightboxByData('${store.id}', '${visit.visitId}', 0)" class="touch-btn rounded-xl overflow-hidden bg-[#F5F0E8]/70 border border-[#EAE3D9] flex items-center justify-center p-1 max-h-40 cursor-pointer"><img src="${photos[0]}" class="max-h-36 max-w-full object-contain rounded-lg" /></div>` : ''}
             <p class="text-[11px] text-main leading-relaxed font-serif italic line-clamp-2 selectable-text">"${visit.review || '美好的一天，在此留下足跡。'}"</p>
-            <div class="flex justify-between items-center pt-1 border-t border-[#F5F0E8] text-[10px]">
-              <button onclick="generatePolaroidCard('${store.id}', '${visit.visitId}')" class="text-theme font-bold hover:underline"><i class="fa-solid fa-camera mr-1"></i> 拍立得卡</button>
-              <button onclick="goToStoreDiaries('${store.id}')" class="text-sub hover:text-theme font-bold">查看該店日記 →</button>
-            </div>
+            <div class="flex justify-between items-center pt-1 border-t border-[#F5F0E8] text-[10px]"><button onclick="generatePolaroidCard('${store.id}', '${visit.visitId}')" class="text-theme font-bold hover:underline"><i class="fa-solid fa-camera mr-1"></i> 拍立得卡</button><button onclick="goToStoreDiaries('${store.id}')" class="text-sub hover:text-theme font-bold">查看該店日記 →</button></div>
           </div>`;
       }).join('') + `</div>`;
     }
@@ -1231,22 +1200,17 @@
     function closePWAModal() { document.getElementById("pwaModal").classList.add("hidden"); }
     async function updatePWAModalStatus() {
       const badge = document.getElementById("pwaSwStatusBadge"), btn = document.getElementById("pwaInstallPromptBtn");
-      if (btn) btn.classList.toggle("hidden", !deferredPWAInstallPrompt);
-      if (!badge) return;
+      if (btn) btn.classList.toggle("hidden", !deferredPWAInstallPrompt); if (!badge) return;
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-      let hasSw = false;
-      if ('serviceWorker' in navigator) { try { const regs = await navigator.serviceWorker.getRegistrations(); hasSw = regs && regs.length > 0; } catch(e) {} }
+      let hasSw = false; if ('serviceWorker' in navigator) { try { const regs = await navigator.serviceWorker.getRegistrations(); hasSw = regs && regs.length > 0; } catch(e) {} }
       if (isStandalone && hasSw) { badge.innerText = "已安裝 · 離線快取就緒"; badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-700"; }
       else if (hasSw) { badge.innerText = "離線快取已啟用"; badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700"; }
       else if (!navigator.onLine) { badge.innerText = "離線瀏覽模式"; badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800"; }
       else { badge.innerText = "本機可離線開啟本檔"; badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-theme-light text-theme"; }
     }
-    async function triggerPWAInstall() {
-      if (!deferredPWAInstallPrompt) return;
-      deferredPWAInstallPrompt.prompt(); await deferredPWAInstallPrompt.userChoice; deferredPWAInstallPrompt = null; updatePWAModalStatus();
-    }
+    async function triggerPWAInstall() { if (!deferredPWAInstallPrompt) return; deferredPWAInstallPrompt.prompt(); await deferredPWAInstallPrompt.userChoice; deferredPWAInstallPrompt = null; updatePWAModalStatus(); }
     function downloadServiceWorkerFile() {
-      const swCode = `const CACHE_NAME = 'my-diary-pwa-v1';\nconst CORE_ASSETS = ['./', 'https://cdn.tailwindcss.com', 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'];\nself.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(CORE_ASSETS).catch(() => {}))); self.skipWaiting(); });\nself.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))); self.clients.claim(); });\nself.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; const u = e.request.url; if (u.includes('tile.openstreetmap.org') || u.includes('nominatim.openstreetmap.org')) return; e.respondWith(caches.match(e.request).then(c => fetch(e.request).then(r => { if (r && r.status === 200) { const cl = r.clone(); caches.open(CACHE_NAME).then(ca => ca.put(e.request, cl)); } return r; }).catch(() => c) || c)); });`;
+      const swCode = `const CACHE_NAME = 'my-diary-pwa-v1';\nconst CORE_ASSETS = ['./', 'https://cdn.tailwindcss.com', 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'];\nself.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(CORE_ASSETS).catch(() => {}))); self.skipWaiting(); });\nself.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))); self.clients.claim(); });\nself.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; const u = e.request.url; if (u.includes('tile.openstreetmap.org') || u.includes('nominatim.openstreetmap.org') || u.includes('photon.komoot.io')) return; e.respondWith(caches.match(e.request).then(c => fetch(e.request).then(r => { if (r && r.status === 200) { const cl = r.clone(); caches.open(CACHE_NAME).then(ca => ca.put(e.request, cl)); } return r; }).catch(() => c) || c)); });`;
       const blob = new Blob([swCode], { type: "application/javascript" }), url = URL.createObjectURL(blob), a = document.createElement("a");
       a.href = url; a.download = "sw.js"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 3000); showToast("✅ 已下載 sw.js！");
     }
@@ -1255,8 +1219,7 @@
     function openCityFilterModal(context) {
       currentCityModalContext = context;
       document.getElementById("cityModalTitle").innerText = context === 'diary' ? "日記列表 · 篩選城市 (可複選)" : "心願清單 · 篩選縣市 (可複選)";
-      const allCities = new Set();
-      (context === 'diary' ? appData : wishlists).forEach(item => { if (item.city) allCities.add(item.city.trim()); });
+      const allCities = new Set(); (context === 'diary' ? appData : wishlists).forEach(item => { if (item.city) allCities.add(item.city.trim()); });
       Object.keys(TAIWAN_CITIES).forEach(c => allCities.add(c));
       const targetSet = context === 'diary' ? selectedDiaryCities : selectedWishCities;
       document.getElementById("cityChipsContainer").innerHTML = Array.from(allCities).filter(Boolean).map(city => `<button type="button" onclick="toggleCityChip('${city}')" id="cityChip_${city}" class="touch-btn text-xs px-3 py-1.5 rounded-xl font-bold transition ${targetSet.has(city) ? 'bg-theme text-white shadow-xs' : 'bg-[#FAF8F5] text-sub border border-[#EAE3D9] hover:bg-theme-light'}">${city}</button>`).join('');
@@ -1274,11 +1237,7 @@
       document.querySelectorAll("#cityChipsContainer button").forEach(b => b.className = "touch-btn text-xs px-3 py-1.5 rounded-xl font-bold transition bg-[#FAF8F5] text-sub border border-[#EAE3D9] hover:bg-theme-light");
       updateCitySelectedCountText();
     }
-    function applyCitySelection() {
-      closeCityModal();
-      if (currentCityModalContext === 'diary') { selectedDiaryStoreId = null; updateDiaryCityFilterUI(); renderListView(); }
-      else { updateWishCityFilterUI(); renderWishlistView(); }
-    }
+    function applyCitySelection() { closeCityModal(); if (currentCityModalContext === 'diary') { selectedDiaryStoreId = null; updateDiaryCityFilterUI(); renderListView(); } else { updateWishCityFilterUI(); renderWishlistView(); } }
     function closeCityModal() { document.getElementById("cityMultiSelectModal").classList.add("hidden"); }
     function updateDiaryCityFilterUI() {
       const l = document.getElementById("diaryCityBtnLabel"), b = document.getElementById("diaryCityBadge"), c = document.getElementById("diaryCityClearBtn");
@@ -1296,8 +1255,7 @@
     function openTagFilterModal(context) {
       currentTagModalContext = context;
       document.getElementById("tagModalTitle").innerText = context === 'diary' ? "日記列表 · 篩選標籤 (可複選)" : "心願清單 · 篩選標籤 (可複選)";
-      const allTags = new Set();
-      (context === 'diary' ? appData : wishlists).forEach(item => (item.tags || []).forEach(t => allTags.add(t.trim())));
+      const allTags = new Set(); (context === 'diary' ? appData : wishlists).forEach(item => (item.tags || []).forEach(t => allTags.add(t.trim())));
       const targetSet = context === 'diary' ? selectedDiaryTags : selectedWishTags, sortedTags = Array.from(allTags).filter(Boolean);
       document.getElementById("tagChipsContainer").innerHTML = !sortedTags.length
         ? `<p class="text-xs text-sub py-4 text-center w-full">目前尚無任何標籤紀錄</p>`
@@ -1316,11 +1274,7 @@
       document.querySelectorAll("#tagChipsContainer button").forEach(b => b.className = "touch-btn text-xs px-3 py-1.5 rounded-xl font-bold transition bg-[#FAF8F5] text-sub border border-[#EAE3D9] hover:bg-theme-light");
       updateTagSelectedCountText();
     }
-    function applyTagSelection() {
-      closeTagModal();
-      if (currentTagModalContext === 'diary') { selectedDiaryStoreId = null; updateDiaryTagFilterUI(); renderListView(); }
-      else { updateWishTagFilterUI(); renderWishlistView(); }
-    }
+    function applyTagSelection() { closeTagModal(); if (currentTagModalContext === 'diary') { selectedDiaryStoreId = null; updateDiaryTagFilterUI(); renderListView(); } else { updateWishTagFilterUI(); renderWishlistView(); } }
     function closeTagModal() { document.getElementById("tagMultiSelectModal").classList.add("hidden"); }
     function updateDiaryTagFilterUI() {
       const l = document.getElementById("diaryTagBtnLabel"), b = document.getElementById("diaryTagBadge"), c = document.getElementById("diaryTagClearBtn");
@@ -1335,22 +1289,33 @@
     }
     function clearWishTagFilter() { selectedWishTags.clear(); updateWishTagFilterUI(); renderWishlistView(); }
 
-    // ==================== 心願清單距離排序與扭蛋機 ====================
+    // ==================== 心願清單距離排序、免費抓座標與扭蛋機 ====================
     function getWishItemCoords(item) {
       if (item.lat && item.lng) return { lat: item.lat, lng: item.lng, isApprox: false };
       const cityKey = Object.keys(TAIWAN_CITIES).find(c => item.city && item.city.includes(c));
       return cityKey ? { lat: TAIWAN_CITIES[cityKey][0], lng: TAIWAN_CITIES[cityKey][1], isApprox: true } : null;
     }
+    async function searchWishCoords() {
+      const name = document.getElementById("inputWishName").value.trim(), city = document.getElementById("inputWishCity").value.trim(), address = document.getElementById("inputWishAddress").value.trim();
+      const st = document.getElementById("wishGeoStatus");
+      if (!name && !address) return alert("請先填寫心願地點名稱或地址！");
+      if (!navigator.onLine) return alert("離線狀態無法上網搜尋地址，您可直接手動輸入座標或留空！");
+      st.classList.remove("hidden"); st.innerText = "🔍 免費開源圖資搜尋中...";
+      const qs = buildProgressiveQueries(name, city, address);
+      const candidates = await queryOpenSourceGeocoders(qs);
+      if (candidates.length) {
+        const top = candidates[0];
+        document.getElementById("inputWishCoords").value = `${top.lat.toFixed(5)}, ${top.lng.toFixed(5)}`;
+        st.innerText = `✅ 已抓到「${top.title}」座標 (${top.lat.toFixed(4)}, ${top.lng.toFixed(4)})`;
+      } else {
+        st.innerText = "⚠️ 查無精準門牌，留空將自動依縣市中心估算距離";
+      }
+    }
     function sortWishlistByDistance() {
       if (!navigator.geolocation) return alert("此裝置或瀏覽器不支援 GPS 定位！");
-      const labelEl = document.getElementById("wishDistanceSortLabel");
-      if (labelEl) labelEl.innerText = "🛰️ 正在取得手機定位中...";
+      const labelEl = document.getElementById("wishDistanceSortLabel"); if (labelEl) labelEl.innerText = "🛰️ 正在取得手機定位中...";
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          wishUserLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          wishSortByDistance = true; updateWishDistanceSortUI(); renderWishlistView();
-          showToast("📍 已依目前位置由近到遠排序心願！");
-        },
+        (pos) => { wishUserLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude }; wishSortByDistance = true; updateWishDistanceSortUI(); renderWishlistView(); showToast("📍 已依目前位置由近到遠排序心願！"); },
         () => { updateWishDistanceSortUI(); alert("無法取得手機定位權限，請確認已開啟定位權限後再試！"); },
         { enableHighAccuracy: true, timeout: 8000 }
       );
@@ -1359,38 +1324,21 @@
     function updateWishDistanceSortUI() {
       const btn = document.getElementById("wishDistanceSortBtn"), l = document.getElementById("wishDistanceSortLabel"), c = document.getElementById("wishDistanceClearBtn");
       if (!btn || !l || !c) return;
-      if (wishSortByDistance && wishUserLocation) {
-        btn.className = "touch-btn flex-1 bg-amber-50 border border-amber-300 px-2.5 py-1.5 rounded-xl font-bold text-amber-800 flex items-center justify-center space-x-1.5 transition active:scale-95";
-        l.innerText = "📍 已依距離由近到遠排序（點此重新定位）"; c.classList.remove("hidden");
-      } else {
-        btn.className = "touch-btn flex-1 bg-[#FAF8F5] hover:bg-amber-50 border border-[#EAE3D9] px-2.5 py-1.5 rounded-xl font-bold text-main flex items-center justify-center space-x-1.5 transition active:scale-95";
-        l.innerText = "🛰️ 定位並依距離由近到遠排序"; c.classList.add("hidden");
-      }
+      if (wishSortByDistance && wishUserLocation) { btn.className = "touch-btn flex-1 bg-amber-50 border border-amber-300 px-2.5 py-1.5 rounded-xl font-bold text-amber-800 flex items-center justify-center space-x-1.5 transition active:scale-95"; l.innerText = "📍 已依距離由近到遠排序（點此重新定位）"; c.classList.remove("hidden"); }
+      else { btn.className = "touch-btn flex-1 bg-[#FAF8F5] hover:bg-amber-50 border border-[#EAE3D9] px-2.5 py-1.5 rounded-xl font-bold text-main flex items-center justify-center space-x-1.5 transition active:scale-95"; l.innerText = "🛰️ 定位並依距離由近到遠排序"; c.classList.add("hidden"); }
     }
     function pickRandomWish(isNearest = false, nearestItem = null, distanceKm = null) {
       const box = document.getElementById("wishRandomResultBox"), currentList = wishlists.filter(w => w.type === activeWishCategory);
       if (!wishlists.length) { box.innerHTML = `<p class="text-xs text-sub text-center py-2">心願清單空空如也，先點右上角「許個願」記下想去的地方吧！</p>`; return; }
       let pickItem = null, distStr = "";
-      if (isNearest && nearestItem) {
-        pickItem = nearestItem;
-        distStr = `<span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center"><i class="fa-solid fa-location-arrow mr-1"></i> 距離目前現場約 ${distanceKm.toFixed(1)} 公里</span>`;
-      } else { const pool = currentList.length ? currentList : wishlists; pickItem = pool[Math.floor(Math.random() * pool.length)]; }
+      if (isNearest && nearestItem) { pickItem = nearestItem; distStr = `<span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center"><i class="fa-solid fa-location-arrow mr-1"></i> 距離目前現場約 ${distanceKm.toFixed(1)} 公里</span>`; }
+      else { const pool = currentList.length ? currentList : wishlists; pickItem = pool[Math.floor(Math.random() * pool.length)]; }
       const infoUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${pickItem.city || ''} ${pickItem.name}`.trim())}`;
       box.innerHTML = `
         <div class="space-y-2">
-          <div class="flex justify-between items-start">
-            <div class="min-w-0 flex-1 pr-2">
-              <div class="flex items-center space-x-1.5 flex-wrap"><span class="bg-theme-light text-theme text-[9px] px-2 py-0.5 rounded-full font-bold">${pickItem.type === 'spot' ? '🏞️ 景點' : '🍜 美食'} · ${pickItem.city || pickItem.country || '未設定地區'}</span>${distStr}</div>
-              <h4 class="font-bold text-main text-sm mt-1 truncate selectable-text">${pickItem.name}</h4>
-              <p class="text-[10px] text-sub truncate selectable-text">${pickItem.address || '尚未記錄地址'}</p>
-            </div>
-            <button onclick="pickRandomWish(false)" title="再抽一次" class="touch-btn text-theme hover:bg-theme-light p-1.5 rounded-full active:rotate-180 transition"><i class="fa-solid fa-rotate-right text-sm"></i></button>
-          </div>
+          <div class="flex justify-between items-start"><div class="min-w-0 flex-1 pr-2"><div class="flex items-center space-x-1.5 flex-wrap"><span class="bg-theme-light text-theme text-[9px] px-2 py-0.5 rounded-full font-bold">${pickItem.type === 'spot' ? '🏞️ 景點' : '🍜 美食'} · ${pickItem.city || pickItem.country || '未設定地區'}</span>${distStr}</div><h4 class="font-bold text-main text-sm mt-1 truncate selectable-text">${pickItem.name}</h4><p class="text-[10px] text-sub truncate selectable-text">${pickItem.address || '尚未記錄地址'}</p></div><button onclick="pickRandomWish(false)" title="再抽一次" class="touch-btn text-theme hover:bg-theme-light p-1.5 rounded-full active:rotate-180 transition"><i class="fa-solid fa-rotate-right text-sm"></i></button></div>
           <div class="bg-white p-2 rounded-xl border border-[#EAE3D9] text-xs text-main font-serif italic selectable-text">"${pickItem.reason || '想去散散步，享受一段美好時光！'}"</div>
-          <div class="flex space-x-1.5 pt-1">
-            <button onclick="unlockWishToDiary('${pickItem.id}')" class="touch-btn flex-1 bg-theme text-white py-1.5 rounded-xl font-bold text-xs shadow-xs active:scale-95 transition flex items-center justify-center space-x-1"><i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i><span>立刻去解鎖 (轉日記)</span></button>
-            <a href="${infoUrl}" target="_blank" class="touch-btn px-3 py-1.5 bg-sky-50 text-sky-800 border border-sky-300 font-bold text-xs rounded-xl flex items-center justify-center space-x-1 hover:bg-sky-100 transition"><i class="fa-solid fa-circle-info text-[10px] text-sky-600"></i><span>店家</span></a>
-          </div>
+          <div class="flex space-x-1.5 pt-1"><button onclick="unlockWishToDiary('${pickItem.id}')" class="touch-btn flex-1 bg-theme text-white py-1.5 rounded-xl font-bold text-xs shadow-xs active:scale-95 transition flex items-center justify-center space-x-1"><i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i><span>立刻去解鎖 (轉日記)</span></button><a href="${infoUrl}" target="_blank" class="touch-btn px-3 py-1.5 bg-sky-50 text-sky-800 border border-sky-300 font-bold text-xs rounded-xl flex items-center justify-center space-x-1 hover:bg-sky-100 transition"><i class="fa-solid fa-circle-info text-[10px] text-sky-600"></i><span>店家</span></a></div>
         </div>`;
     }
     function pickNearestWish() {
@@ -1402,12 +1350,9 @@
         (pos) => {
           wishUserLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           let nearestItem = null, minDistance = Infinity;
-          wishlists.forEach(item => {
-            const c = getWishItemCoords(item);
-            if (c) { const d = calculateHaversineKm(wishUserLocation.lat, wishUserLocation.lng, c.lat, c.lng); if (d < minDistance) { minDistance = d; nearestItem = item; } }
-          });
+          wishlists.forEach(item => { const c = getWishItemCoords(item); if (c) { const d = calculateHaversineKm(wishUserLocation.lat, wishUserLocation.lng, c.lat, c.lng); if (d < minDistance) { minDistance = d; nearestItem = item; } } });
           if (nearestItem && minDistance !== Infinity) pickRandomWish(true, nearestItem, minDistance);
-          else { alert("目前心願地點尚無縣市位置，已為您隨機抽選！"); pickRandomWish(false); }
+          else { alert("目前心願地點尚無縣市位置，無法精準測距，已為您隨機抽選！"); pickRandomWish(false); }
         },
         () => { alert("無法取得手機定位權限，已為您改用隨機抽選！"); pickRandomWish(false); },
         { enableHighAccuracy: true, timeout: 8000 }
@@ -1415,8 +1360,7 @@
     }
     function calculateHaversineKm(lat1, lon1, lat2, lon2) {
       const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
-      const a = Math.sin(dLat/2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * (Math.sin(dLon/2) ** 2);
-      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * 2 * Math.atan2(Math.sqrt(Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*(Math.sin(dLon/2)**2)), Math.sqrt(1 - (Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*(Math.sin(dLon/2)**2))));
     }
 
     function loadWishlistsFromStorage() {
@@ -1449,17 +1393,11 @@
       if (selectedWishTags.size > 0) currentList = currentList.filter(i => (i.tags || []).some(t => selectedWishTags.has(t.trim())));
       let enriched = currentList.map(item => {
         let distanceKm = null, isApprox = false;
-        if (wishUserLocation) {
-          const c = getWishItemCoords(item);
-          if (c) { distanceKm = calculateHaversineKm(wishUserLocation.lat, wishUserLocation.lng, c.lat, c.lng); isApprox = c.isApprox; }
-        }
+        if (wishUserLocation) { const c = getWishItemCoords(item); if (c) { distanceKm = calculateHaversineKm(wishUserLocation.lat, wishUserLocation.lng, c.lat, c.lng); isApprox = c.isApprox; } }
         return { item, distanceKm, isApprox };
       });
       if (wishSortByDistance && wishUserLocation) enriched.sort((a, b) => (a.distanceKm === null ? Infinity : a.distanceKm) - (b.distanceKm === null ? Infinity : b.distanceKm));
-      if (!enriched.length) {
-        container.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center text-sub border border-[#EAE3D9] space-y-2"><div class="w-12 h-12 rounded-full bg-theme-light mx-auto flex items-center justify-center text-theme text-xl">${activeWishCategory === 'spot' ? '<i class="fa-solid fa-mountain-sun"></i>' : '<i class="fa-solid fa-bowl-food"></i>'}</div><h4 class="font-bold text-main text-sm">查無符合條件的心願</h4><p class="text-xs text-sub">點擊上方「許個願」新增地點，或清除地區與標籤篩選！</p></div>`;
-        return;
-      }
+      if (!enriched.length) { container.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center text-sub border border-[#EAE3D9] space-y-2"><div class="w-12 h-12 rounded-full bg-theme-light mx-auto flex items-center justify-center text-theme text-xl">${activeWishCategory === 'spot' ? '<i class="fa-solid fa-mountain-sun"></i>' : '<i class="fa-solid fa-bowl-food"></i>'}</div><h4 class="font-bold text-main text-sm">查無符合條件的心願</h4><p class="text-xs text-sub">點擊上方「許個願」新增地點，或清除地區與標籤篩選！</p></div>`; return; }
       container.innerHTML = enriched.map(({ item, distanceKm, isApprox }) => {
         const infoUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${item.city || ''} ${item.name}`.trim())}`;
         let distBadge = "";
@@ -1472,50 +1410,31 @@
           <div class="bg-white rounded-2xl p-4 border border-[#EAE3D9] shadow-xs flex flex-col space-y-2.5">
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center space-x-1.5 flex-wrap">
-                  <span class="bg-theme-light text-theme text-[10px] px-2 py-0.5 rounded-full font-bold whitespace-nowrap">${item.type === 'spot' ? '🏞️ 景點' : '🍜 美食'} · ${item.city || item.country || '未設定'}</span>
-                  ${distBadge}
-                  ${(item.tags || []).map(t => `<span class="bg-gray-100 text-sub text-[9px] px-1.5 py-0.5 rounded font-medium whitespace-nowrap">#${t}</span>`).join('')}
-                </div>
-                <div class="flex items-center space-x-1.5 overflow-x-auto no-scrollbar py-0.5 flex-shrink-0">
-                  <a href="${infoUrl}" target="_blank" class="touch-btn text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-300 px-2.5 py-1 rounded-xl text-xs font-bold active:scale-95 transition flex items-center whitespace-nowrap flex-shrink-0 shadow-2xs"><i class="fa-solid fa-circle-info mr-1 text-[10px] text-sky-600"></i>店家</a>
-                  <button onclick="openEditWishModal('${item.id}')" class="touch-btn text-main bg-[#FAF8F5] border border-[#EAE3D9] px-2.5 py-1 rounded-xl text-xs font-bold active:scale-95 transition whitespace-nowrap flex-shrink-0">✏️ 編輯</button>
-                </div>
+                <div class="flex items-center space-x-1.5 flex-wrap"><span class="bg-theme-light text-theme text-[10px] px-2 py-0.5 rounded-full font-bold whitespace-nowrap">${item.type === 'spot' ? '🏞️ 景點' : '🍜 美食'} · ${item.city || item.country || '未設定'}</span>${distBadge}${(item.tags || []).map(t => `<span class="bg-gray-100 text-sub text-[9px] px-1.5 py-0.5 rounded font-medium whitespace-nowrap">#${t}</span>`).join('')}</div>
+                <div class="flex items-center space-x-1.5 overflow-x-auto no-scrollbar py-0.5 flex-shrink-0"><a href="${infoUrl}" target="_blank" class="touch-btn text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-300 px-2.5 py-1 rounded-xl text-xs font-bold active:scale-95 transition flex items-center whitespace-nowrap flex-shrink-0 shadow-2xs"><i class="fa-solid fa-circle-info mr-1 text-[10px] text-sky-600"></i>店家</a><button onclick="openEditWishModal('${item.id}')" class="touch-btn text-main bg-[#FAF8F5] border border-[#EAE3D9] px-2.5 py-1 rounded-xl text-xs font-bold active:scale-95 transition whitespace-nowrap flex-shrink-0">✏️ 編輯</button></div>
               </div>
-              <div class="flex items-baseline space-x-1.5">
-                <h3 class="font-bold text-main text-base leading-snug break-words selectable-text flex-1 cursor-text">${item.name}</h3>
-                <button type="button" onclick="copyWishText('${item.id}', 'name')" title="複製店名" class="touch-btn text-gray-400 hover:text-theme p-1 text-xs"><i class="fa-regular fa-copy"></i></button>
-              </div>
-              <div class="flex items-baseline space-x-1.5">
-                <p class="text-[11px] text-sub selectable-text flex-1 cursor-text">${item.address || '尚未記錄詳細地址'}</p>
-                ${item.address ? `<button type="button" onclick="copyWishText('${item.id}', 'address')" title="複製地址" class="touch-btn text-gray-400 hover:text-theme p-1 text-xs"><i class="fa-regular fa-copy"></i></button>` : ''}
-              </div>
+              <div class="flex items-baseline space-x-1.5"><h3 class="font-bold text-main text-base leading-snug break-words selectable-text flex-1 cursor-text">${item.name}</h3><button type="button" onclick="copyWishText('${item.id}', 'name')" title="複製店名" class="touch-btn text-gray-400 hover:text-theme p-1 text-xs"><i class="fa-regular fa-copy"></i></button></div>
+              <div class="flex items-baseline space-x-1.5"><p class="text-[11px] text-sub selectable-text flex-1 cursor-text">${item.address || '尚未記錄詳細地址'}</p>${item.address ? `<button type="button" onclick="copyWishText('${item.id}', 'address')" title="複製地址" class="touch-btn text-gray-400 hover:text-theme p-1 text-xs"><i class="fa-regular fa-copy"></i></button>` : ''}</div>
             </div>
             <div class="bg-[#FAF8F5] p-2.5 rounded-xl border border-[#F0EBE3] text-xs text-main leading-relaxed selectable-text"><span class="text-theme font-bold mr-1">💡 探索備忘：</span><span>${item.reason || '暫無特別備忘，只想去走走！'}</span></div>
-            <div class="flex justify-between items-center text-[11px] pt-1.5 border-t border-[#F5F0E8]">
-              <button onclick="deleteSingleWish('${item.id}')" class="touch-btn text-sub hover:text-red-500 font-medium flex items-center space-x-1"><i class="fa-solid fa-trash-can text-[10px]"></i><span>刪除心願</span></button>
-              <button onclick="unlockWishToDiary('${item.id}')" class="touch-btn bg-theme text-white px-3.5 py-1.5 rounded-xl font-bold flex items-center space-x-1 shadow-xs active:scale-95 transition"><i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i><span>✨ 解鎖為日記</span></button>
-            </div>
+            <div class="flex justify-between items-center text-[11px] pt-1.5 border-t border-[#F5F0E8]"><button onclick="deleteSingleWish('${item.id}')" class="touch-btn text-sub hover:text-red-500 font-medium flex items-center space-x-1"><i class="fa-solid fa-trash-can text-[10px]"></i><span>刪除心願</span></button><button onclick="unlockWishToDiary('${item.id}')" class="touch-btn bg-theme text-white px-3.5 py-1.5 rounded-xl font-bold flex items-center space-x-1 shadow-xs active:scale-95 transition"><i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i><span>✨ 解鎖為日記</span></button></div>
           </div>`;
       }).join('');
     }
     function renderWishFrequentTagChips() {
       const c = document.getElementById("wishFrequentTagChips"); if (!c) return;
-      const tc = {};
-      [...wishlists, ...appData].forEach(s => (s.tags || []).forEach(t => { const cl = t.trim(); if (cl) tc[cl] = (tc[cl] || 0) + 1; }));
+      const tc = {}; [...wishlists, ...appData].forEach(s => (s.tags || []).forEach(t => { const cl = t.trim(); if (cl) tc[cl] = (tc[cl] || 0) + 1; }));
       const sorted = Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0, 8).map(e=>e[0]);
       if (!sorted.length) { c.innerHTML = `<span class="text-[10px] text-sub">輸入過的標籤會自動記憶於此</span>`; return; }
       const cur = document.getElementById("inputWishTags").value.split(/[,，\s]+/).filter(Boolean);
       c.innerHTML = sorted.map(t => `<button type="button" onclick="toggleWishTagChip('${t}')" class="touch-btn text-[10px] px-2 py-0.5 rounded-full font-bold transition ${cur.includes(t) ? 'bg-theme text-white shadow-xs' : 'bg-[#EAE3D9] text-[#5C4F44] hover:bg-theme-light'}">#${t}</button>`).join('');
     }
-    function toggleWishTagChip(tag) {
-      const inp = document.getElementById("inputWishTags"); let cur = inp.value.split(/[,，\s]+/).filter(Boolean);
-      cur = cur.includes(tag) ? cur.filter(t => t !== tag) : [...cur, tag]; inp.value = cur.join(', '); renderWishFrequentTagChips();
-    }
+    function toggleWishTagChip(tag) { const inp = document.getElementById("inputWishTags"); let cur = inp.value.split(/[,，\s]+/).filter(Boolean); cur = cur.includes(tag) ? cur.filter(t => t !== tag) : [...cur, tag]; inp.value = cur.join(', '); renderWishFrequentTagChips(); }
     function openWishlistModal() {
       editingWishId = null; document.getElementById("wishModalTitle").innerText = "許下一個想去的心願";
       document.getElementById("inputWishName").value = ""; document.getElementById("inputWishCountry").value = "台灣";
       document.getElementById("inputWishCity").value = "新竹市"; document.getElementById("inputWishAddress").value = "";
+      document.getElementById("inputWishCoords").value = ""; document.getElementById("wishGeoStatus").classList.add("hidden");
       document.getElementById("inputWishReason").value = ""; document.getElementById("inputWishTags").value = "";
       document.getElementById("wishModalDeleteBtn").classList.add("hidden");
       document.getElementsByName("inputWishType").forEach(r => r.checked = (r.value === activeWishCategory));
@@ -1526,14 +1445,15 @@
       editingWishId = id; document.getElementById("wishModalTitle").innerText = "編輯心願待辦";
       document.getElementById("inputWishName").value = item.name || ""; document.getElementById("inputWishCountry").value = item.country || "台灣";
       document.getElementById("inputWishCity").value = item.city || ""; document.getElementById("inputWishAddress").value = item.address || "";
+      document.getElementById("inputWishCoords").value = (item.lat && item.lng) ? `${Number(item.lat).toFixed(5)}, ${Number(item.lng).toFixed(5)}` : "";
+      document.getElementById("wishGeoStatus").classList.add("hidden");
       document.getElementById("inputWishReason").value = item.reason || ""; document.getElementById("inputWishTags").value = (item.tags || []).join(', ');
       document.getElementById("wishModalDeleteBtn").classList.remove("hidden");
       document.getElementsByName("inputWishType").forEach(r => r.checked = (r.value === item.type));
       updateWishTypeUI(); renderWishFrequentTagChips(); document.getElementById("wishModal").classList.remove("hidden");
     }
     function updateWishTypeUI() {
-      const sel = document.querySelector('input[name="inputWishType"]:checked')?.value || 'spot';
-      const ls = document.getElementById("labelWishSpot"), lf = document.getElementById("labelWishFood");
+      const sel = document.querySelector('input[name="inputWishType"]:checked')?.value || 'spot', ls = document.getElementById("labelWishSpot"), lf = document.getElementById("labelWishFood");
       if (sel === 'spot') { ls.className = "touch-btn p-2 border-2 border-theme bg-theme-light rounded-xl flex items-center justify-center space-x-1.5 font-bold text-theme"; lf.className = "touch-btn p-2 border border-[#EAE3D9] bg-white rounded-xl flex items-center justify-center space-x-1.5 font-medium text-sub"; }
       else { lf.className = "touch-btn p-2 border-2 border-theme bg-theme-light rounded-xl flex items-center justify-center space-x-1.5 font-bold text-theme"; ls.className = "touch-btn p-2 border border-[#EAE3D9] bg-white rounded-xl flex items-center justify-center space-x-1.5 font-medium text-sub"; }
     }
@@ -1544,8 +1464,9 @@
       const country = document.getElementById("inputWishCountry").value.trim() || "台灣", city = document.getElementById("inputWishCity").value.trim();
       const address = document.getElementById("inputWishAddress").value.trim(), reason = document.getElementById("inputWishReason").value.trim();
       const tags = document.getElementById("inputWishTags").value.split(/[,，\s]+/).filter(Boolean);
-      let lat = null, lng = null;
-      for (const c in TAIWAN_CITIES) { if (city && city.includes(c)) { lat = TAIWAN_CITIES[c][0]; lng = TAIWAN_CITIES[c][1]; break; } }
+      const parsedCoords = extractCoordsFromText(document.getElementById("inputWishCoords").value.trim());
+      let lat = parsedCoords ? parsedCoords.lat : null, lng = parsedCoords ? parsedCoords.lng : null;
+      if (lat === null || lng === null) { for (const c in TAIWAN_CITIES) { if (city && city.includes(c)) { lat = TAIWAN_CITIES[c][0]; lng = TAIWAN_CITIES[c][1]; break; } } }
       if (editingWishId) {
         const item = wishlists.find(w => w.id === editingWishId);
         if (item) { Object.assign(item, { name, type, country, city, address, reason, tags }); if (lat && lng) { item.lat = lat; item.lng = lng; } }
@@ -1565,19 +1486,19 @@
     }
     function unlockWishToDiary(wishId) {
       const wish = wishlists.find(w => w.id === wishId); if (!wish) return;
-      unlockingWishId = wishId; currentModalMode = 'CREATE'; pendingLocation = null; uploadedPhotosList = [];
+      unlockingWishId = wishId; currentModalMode = 'CREATE'; pendingLocation = (wish.lat && wish.lng) ? { lat: wish.lat, lng: wish.lng } : null; uploadedPhotosList = [];
       document.getElementById("modalMainTitle").innerText = `解鎖心願：${wish.name} 🎉`;
       document.getElementById("modalSubTitle").innerText = "恭喜親自造訪！補上評分與照片存入正式手帳";
       document.getElementById("inputStoreName").value = wish.name; document.getElementById("inputCountry").value = wish.country || "台灣";
       document.getElementById("inputCity").value = wish.city || "新竹市"; document.getElementById("inputStoreAddress").value = wish.address || "";
       document.getElementById("inputCoords").value = wish.lat ? `${wish.lat.toFixed(5)}, ${wish.lng.toFixed(5)}` : '';
-      document.getElementById("geoStatusText").innerText = "已由心願清單帶入資訊，可使用下方方法查找座標或拍照保存";
+      document.getElementById("geoStatusText").innerText = "已由心願清單帶入資訊，可使用下方方法查找座標或小地圖微調";
       document.getElementById("inputDate").value = new Date().toISOString().split("T")[0];
       document.getElementById("inputTags").value = (wish.tags && wish.tags.length) ? wish.tags.join(', ') : (wish.type === 'spot' ? '景點' : '美食');
       document.getElementById("inputReview").value = wish.reason ? `【心願解鎖】：${wish.reason}\n今天終於親自來到了這裡，心情真好！` : '今天終於親自解鎖了這處心願景點！';
       document.getElementById("inputCost").value = ""; document.getElementById("inputRevisit").checked = true;
       document.getElementById("modalDeleteBtn").classList.add("hidden");
-      renderPhotosThumbnails(); renderModalQuickTagChips(); setRating(5.0);
+      hideGeoHelpers(); renderPhotosThumbnails(); renderModalQuickTagChips(); setRating(5.0);
       document.getElementById("entryModal").classList.remove("hidden");
     }
 
@@ -1588,8 +1509,7 @@
       const usageEl = document.getElementById("storageUsageText"), quotaEl = document.getElementById("storageQuotaText"), barEl = document.getElementById("storageProgressBar"), pctEl = document.getElementById("storagePercentText");
       if (navigator.storage && navigator.storage.estimate) {
         try {
-          const est = await navigator.storage.estimate(), u = est.usage || 0, q = est.quota || 0;
-          const pct = q > 0 ? Math.min(100, Math.round((u / q) * 100)) : 0;
+          const est = await navigator.storage.estimate(), u = est.usage || 0, q = est.quota || 0, pct = q > 0 ? Math.min(100, Math.round((u / q) * 100)) : 0;
           usageEl.innerText = `已用: ${(u / 1048576).toFixed(2)} MB`; quotaEl.innerText = `估算配額: ${(q / 1048576).toFixed(0)} MB`;
           barEl.style.width = `${pct}%`; pctEl.innerText = `${pct}%`;
           barEl.className = `h-full rounded-full transition-all duration-500 ${pct > 90 ? 'bg-red-500' : pct > 70 ? 'bg-amber-500' : 'bg-theme'}`;
@@ -1608,11 +1528,7 @@
     }
     async function requestPersistence() {
       if (navigator.storage && navigator.storage.persist) {
-        try {
-          const ok = await navigator.storage.persist();
-          alert(ok ? "🎉 太棒了！瀏覽器已成功核准「持久性儲存」保護。" : "⚠️ 瀏覽器目前未授予持久保存權限，建議隨時匯出備份保管回憶。");
-          await checkPersistenceStatus();
-        } catch(e) { alert("申請錯誤：" + e.message); }
+        try { const ok = await navigator.storage.persist(); alert(ok ? "🎉 太棒了！瀏覽器已成功核准「持久性儲存」保護。" : "⚠️ 瀏覽器目前未授予持久保存權限，建議隨時匯出備份。"); await checkPersistenceStatus(); } catch(e) { alert("申請錯誤：" + e.message); }
       }
     }
     function compressImageDataUrl(src, maxDim = 1000, quality = 0.78) {
@@ -1620,10 +1536,7 @@
         const img = new Image();
         img.onload = () => {
           let w = img.width, h = img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w > h) { h = Math.round((maxDim / w) * h); w = maxDim; }
-            else { w = Math.round((maxDim / h) * w); h = maxDim; }
-          }
+          if (w > maxDim || h > maxDim) { if (w > h) { h = Math.round((maxDim / w) * h); w = maxDim; } else { w = Math.round((maxDim / h) * w); h = maxDim; } }
           const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
           canvas.getContext("2d").drawImage(img, 0, 0, w, h);
           let out = canvas.toDataURL("image/webp", quality);
@@ -1635,14 +1548,11 @@
     }
     async function runOldPhotosSlimming() {
       const statusEl = document.getElementById("photoSlimStatusText"), btn = document.getElementById("runPhotoSlimBtn");
-      let totalLocal = 0;
-      appData.forEach(s => (s.visits || []).forEach(v => getVisitPhotos(v).forEach(p => { if (typeof p === 'string' && p.startsWith('data:image/')) totalLocal++; })));
+      let totalLocal = 0; appData.forEach(s => (s.visits || []).forEach(v => getVisitPhotos(v).forEach(p => { if (typeof p === 'string' && p.startsWith('data:image/')) totalLocal++; })));
       if (!totalLocal) return alert("目前沒有可壓縮的本機舊照片！");
       if (!confirm(`共掃描到 ${totalLocal} 張本機照片。\n將壓縮為最長邊 1000px（優先 WebP），並在開始前自動建立一份「還原點」。確定要開始瘦身嗎？`)) return;
-
       btn.disabled = true; statusEl.classList.remove("hidden"); statusEl.innerText = "🛡️ 正在建立瘦身前還原點...";
       await createRestorePoint("照片瘦身前自動備份");
-
       let processed = 0, slimmed = 0, beforeB = 0, afterB = 0;
       for (const store of appData) {
         let storeChanged = false;
@@ -1651,8 +1561,7 @@
           const next = []; let vChanged = false;
           for (const src of orig) {
             if (typeof src === 'string' && src.startsWith('data:image/')) {
-              processed++; statusEl.innerText = `🗜️ 正在瘦身處理照片 (${processed} / ${totalLocal})...`;
-              beforeB += src.length;
+              processed++; statusEl.innerText = `🗜️ 正在瘦身處理照片 (${processed} / ${totalLocal})...`; beforeB += src.length;
               const comp = await compressImageDataUrl(src, 1000, 0.78);
               if (comp && comp.length < src.length) { next.push(comp); afterB += comp.length; slimmed++; vChanged = true; }
               else { next.push(src); afterB += src.length; }
@@ -1677,10 +1586,7 @@
       const r = all[Math.floor(Math.random() * all.length)], hasP = r.photos && r.photos.length > 0;
       container.innerHTML = `
         <div class="space-y-2">
-          <div class="flex justify-between items-start">
-            <div><span class="bg-theme-light text-theme text-[9px] px-2 py-0.5 rounded-full font-bold">${r.city || r.country || '私房角落'}</span><h4 class="font-bold text-main text-xs mt-1 selectable-text">${r.storeName}</h4></div>
-            <div class="text-right"><span class="text-amber-500 font-black text-xs">★ ${Number(r.rating).toFixed(1)}</span><span class="text-[9px] text-sub block">${r.date}</span></div>
-          </div>
+          <div class="flex justify-between items-start"><div><span class="bg-theme-light text-theme text-[9px] px-2 py-0.5 rounded-full font-bold">${r.city || r.country || '私房角落'}</span><h4 class="font-bold text-main text-xs mt-1 selectable-text">${r.storeName}</h4></div><div class="text-right"><span class="text-amber-500 font-black text-xs">★ ${Number(r.rating).toFixed(1)}</span><span class="text-[9px] text-sub block">${r.date}</span></div></div>
           ${hasP ? `<div onclick="openLightboxByData('${r.storeId}', '${r.visitId}', 0)" class="touch-btn rounded-xl overflow-hidden bg-[#F5F0E8]/70 border border-[#EAE3D9] flex items-center justify-center p-1 min-h-[120px] max-h-48 cursor-pointer"><img src="${r.photos[0]}" class="max-h-44 max-w-full object-contain rounded-lg" /></div>` : ''}
           <p class="text-[11px] text-main leading-relaxed font-serif italic line-clamp-2 selectable-text">"${r.review || '美好的一天，在此留下足跡。'}"</p>
         </div>`;
@@ -1694,8 +1600,7 @@
     }
     function updateLightboxDisplay() {
       const { photos, index, title, date, review } = currentLightboxState;
-      document.getElementById("lightboxImg").src = photos[index];
-      document.getElementById("lightboxTitle").innerText = title;
+      document.getElementById("lightboxImg").src = photos[index]; document.getElementById("lightboxTitle").innerText = title;
       document.getElementById("lightboxDate").innerText = date ? `造訪於 ${date}` : '';
       document.getElementById("lightboxReview").innerText = review ? `"${review}"` : '留下一段美好的生活足跡。';
       document.getElementById("lightboxCounter").innerText = `${index + 1} / ${photos.length}`;
@@ -1709,11 +1614,9 @@
       m.addEventListener('touchstart', e => { sx = e.changedTouches[0].screenX; }, { passive: true });
       m.addEventListener('touchend', e => { const ex = e.changedTouches[0].screenX; if (ex < sx - 50) lightboxNext(); if (ex > sx + 50) lightboxPrev(); }, { passive: true });
     }
-
     function generatePolaroidCard(storeId, visitId) {
       activePolaroidTarget = { storeId, visitId }; selectedPolaroidPhotoIndex = 0;
-      document.getElementById("polaroidModal").classList.remove("hidden");
-      renderPolaroidPhotoThumbnails(); renderPolaroidWithSettings();
+      document.getElementById("polaroidModal").classList.remove("hidden"); renderPolaroidPhotoThumbnails(); renderPolaroidWithSettings();
     }
     function renderPolaroidPhotoThumbnails() {
       const { storeId, visitId } = activePolaroidTarget, s = appData.find(x => x.id === storeId); if (!s) return;
@@ -1743,53 +1646,36 @@
       ctx.beginPath(); ctx.arc(15, -1, 5, -Math.PI / 2, Math.PI / 2, false); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(-16, 19); ctx.lineTo(16, 19); ctx.stroke();
       ctx.lineWidth = 1.6; ctx.beginPath();
-      ctx.moveTo(-5, -9); ctx.quadraticCurveTo(-2, -14, -5, -18);
-      ctx.moveTo(0, -9); ctx.quadraticCurveTo(3, -15, 0, -20);
-      ctx.moveTo(5, -9); ctx.quadraticCurveTo(8, -14, 5, -18); ctx.stroke();
+      ctx.moveTo(-5, -9); ctx.quadraticCurveTo(-2, -14, -5, -18); ctx.moveTo(0, -9); ctx.quadraticCurveTo(3, -15, 0, -20); ctx.moveTo(5, -9); ctx.quadraticCurveTo(8, -14, 5, -18); ctx.stroke();
       ctx.restore();
     }
     async function renderPolaroidWithSettings() {
       const { storeId, visitId } = activePolaroidTarget, store = appData.find(s => s.id === storeId); if (!store) return;
       const visit = store.visits.find(v => v.visitId === visitId) || store.visits[0]; if (!visit) return;
       const photos = getVisitPhotos(visit);
-      const fontScale = parseFloat(document.getElementById("polScale").value) || 1.15;
-      const userGap = parseInt(document.getElementById("polGap").value, 10) || 65;
-      const userStampR = parseInt(document.getElementById("polStampSize").value, 10) || 56;
-      const textAlign = document.getElementById("polTextAlign").value || "left";
-      const stampPos = document.getElementById("polStampPos").value || "bottom-right";
-      const fontFamily = document.getElementById("polFontFamily").value;
-      const textColor = document.getElementById("polTextColor").value;
-      const showTitle = document.getElementById("polShowTitle").checked, showRating = document.getElementById("polShowRating").checked;
-      const showDate = document.getElementById("polShowDate").checked, showCity = document.getElementById("polShowCity").checked;
-      const showAddress = document.getElementById("polShowAddress").checked, showReview = document.getElementById("polShowReview").checked;
-      const showStamp = document.getElementById("polShowStamp").checked;
+      const fontScale = parseFloat(document.getElementById("polScale").value) || 1.15, userGap = parseInt(document.getElementById("polGap").value, 10) || 65, userStampR = parseInt(document.getElementById("polStampSize").value, 10) || 56;
+      const textAlign = document.getElementById("polTextAlign").value || "left", stampPos = document.getElementById("polStampPos").value || "bottom-right", fontFamily = document.getElementById("polFontFamily").value, textColor = document.getElementById("polTextColor").value;
+      const showTitle = document.getElementById("polShowTitle").checked, showRating = document.getElementById("polShowRating").checked, showDate = document.getElementById("polShowDate").checked, showCity = document.getElementById("polShowCity").checked, showAddress = document.getElementById("polShowAddress").checked, showReview = document.getElementById("polShowReview").checked, showStamp = document.getElementById("polShowStamp").checked;
 
       const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d"), W = 860, pad = 42, photoW = W - pad * 2;
-      let photoH = 0, imgObj = null;
-      const curSrc = photos[selectedPolaroidPhotoIndex] || photos[0];
+      let photoH = 0, imgObj = null; const curSrc = photos[selectedPolaroidPhotoIndex] || photos[0];
       if (curSrc) {
         imgObj = await new Promise(res => { const img = new Image(); if (!curSrc.startsWith('data:')) img.crossOrigin = "anonymous"; img.onload = () => res(img); img.onerror = () => res(null); img.src = curSrc; });
         if (imgObj) photoH = Math.min(780, Math.round((imgObj.height / imgObj.width) * photoW));
       }
       const gap = photoH > 0 ? Math.round(userGap + (fontScale - 1) * 20) : 24;
       let tbH = 0; const tLH = Math.round(44 * fontScale), mLH = Math.round(36 * fontScale), aLH = Math.round(28 * fontScale), rLH = Math.round(28 * fontScale);
-      if (showTitle) tbH += tLH + 8;
-      if (showRating || showDate || showCity) tbH += mLH + 6;
-      if (showAddress && store.address) tbH += aLH + 6;
-      let rLines = [];
-      if (showReview && visit.review) { ctx.font = `italic ${Math.round(18 * fontScale)}px ${fontFamily}`; rLines = wrapCanvasText(ctx, `"${visit.review}"`, W - pad * 2); tbH += rLines.length * rLH + 16; }
+      if (showTitle) tbH += tLH + 8; if (showRating || showDate || showCity) tbH += mLH + 6; if (showAddress && store.address) tbH += aLH + 6;
+      let rLines = []; if (showReview && visit.review) { ctx.font = `italic ${Math.round(18 * fontScale)}px ${fontFamily}`; rLines = wrapCanvasText(ctx, `"${visit.review}"`, W - pad * 2); tbH += rLines.length * rLH + 16; }
       const stampRes = (showStamp && (stampPos === 'bottom-right' || stampPos === 'bottom-left')) ? Math.max(120, userStampR * 2 + 20) : 30;
       canvas.width = W; canvas.height = Math.max(540, pad + photoH + gap + tbH + stampRes + pad);
       ctx.fillStyle = "#FAF8F5"; ctx.fillRect(0, 0, W, canvas.height);
-      ctx.fillStyle = "#FFFFFF"; ctx.shadowColor = "rgba(100,90,80,0.16)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
-      ctx.fillRect(16, 16, W - 32, canvas.height - 32); ctx.shadowColor = "transparent";
+      ctx.fillStyle = "#FFFFFF"; ctx.shadowColor = "rgba(100,90,80,0.16)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10; ctx.fillRect(16, 16, W - 32, canvas.height - 32); ctx.shadowColor = "transparent";
 
       let curY = pad;
-      if (imgObj && photoH > 0) { ctx.fillStyle = "#F5F0E8"; ctx.fillRect(pad, curY, photoW, photoH); try { ctx.drawImage(imgObj, pad, curY, photoW, photoH); } catch(e) {} curY += photoH + gap; }
-      else curY += 24;
+      if (imgObj && photoH > 0) { ctx.fillStyle = "#F5F0E8"; ctx.fillRect(pad, curY, photoW, photoH); try { ctx.drawImage(imgObj, pad, curY, photoW, photoH); } catch(e) {} curY += photoH + gap; } else curY += 24;
       ctx.textBaseline = "top";
-      let textX = textAlign === "center" ? W / 2 : textAlign === "right" ? W - pad : pad;
-      ctx.textAlign = textAlign;
+      let textX = textAlign === "center" ? W / 2 : textAlign === "right" ? W - pad : pad; ctx.textAlign = textAlign;
       if (showTitle) { ctx.fillStyle = textColor; ctx.font = `bold ${Math.round(34 * fontScale)}px ${fontFamily}`; ctx.fillText(store.name, textX, curY); curY += tLH + 8; }
       if (showRating || showDate || showCity) {
         const starStr = showRating ? `★ ${Number(visit.rating).toFixed(1)}` : "", segs = [];
@@ -1807,7 +1693,7 @@
       if (showReview && rLines.length) { curY += 4; ctx.fillStyle = textColor; ctx.font = `italic ${Math.round(18 * fontScale)}px ${fontFamily}`; rLines.forEach(l => { ctx.fillText(l, textX, curY); curY += rLH; }); }
       if (showStamp) {
         let sx = W - pad - userStampR - 12, sy = canvas.height - pad - userStampR - 10;
-        if (stampPos === 'bottom-left') { sx = pad + userStampR + 12; }
+        if (stampPos === 'bottom-left') sx = pad + userStampR + 12;
         else if (stampPos === 'top-right') { sx = W - pad - userStampR - 10; sy = pad + userStampR + 10; }
         else if (stampPos === 'top-left') { sx = pad + userStampR + 10; sy = pad + userStampR + 10; }
         drawCoffeeStampSeal(ctx, sx, sy, userStampR, "rgba(200, 60, 60, 0.78)");
@@ -1816,26 +1702,19 @@
     }
     function wrapCanvasText(ctx, text, maxW) {
       const words = text.split(''), lines = []; let cur = '';
-      for (let i = 0; i < words.length; i++) {
-        const t = cur + words[i];
-        if (ctx.measureText(t).width > maxW && i > 0) { lines.push(cur); cur = words[i]; } else cur = t;
-      }
+      for (let i = 0; i < words.length; i++) { const t = cur + words[i]; if (ctx.measureText(t).width > maxW && i > 0) { lines.push(cur); cur = words[i]; } else cur = t; }
       lines.push(cur); return lines;
     }
     async function sharePolaroidImage() {
       if (!currentPolaroidDataUrl) return;
       try {
-        const blob = await (await fetch(currentPolaroidDataUrl)).blob();
-        const file = new File([blob], `回憶拍立得_${Date.now()}.png`, { type: "image/png" });
+        const blob = await (await fetch(currentPolaroidDataUrl)).blob(), file = new File([blob], `回憶拍立得_${Date.now()}.png`, { type: "image/png" });
         if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ title: "我的點點滴滴 · 生活回憶手帳", text: "這是我在「我的點點滴滴」手帳中珍藏的拍立得卡片！", files: [file] });
         else if (navigator.clipboard && window.ClipboardItem) { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); alert("📋 已將卡片圖片複製至您的剪貼簿！"); }
         else alert("💡 請點擊「下載相片」即可儲存分享！");
       } catch (err) { if (err.name !== 'AbortError') alert("分享已取消或暫不支援。"); }
     }
-    function downloadPolaroidImage() {
-      if (!currentPolaroidDataUrl) return;
-      const a = document.createElement("a"); a.href = currentPolaroidDataUrl; a.download = `點點滴滴_手帳卡片_${Date.now()}.png`; a.click();
-    }
+    function downloadPolaroidImage() { if (!currentPolaroidDataUrl) return; const a = document.createElement("a"); a.href = currentPolaroidDataUrl; a.download = `點點滴滴_手帳卡片_${Date.now()}.png`; a.click(); }
     function closePolaroidModal() { document.getElementById("polaroidModal").classList.add("hidden"); }
 
     // ==================== 統計與首頁 ====================
@@ -1847,20 +1726,14 @@
       const cur = document.getElementById("inputTags").value.split(/[,，\s]+/).filter(Boolean);
       c.innerHTML = sorted.map(tag => `<button type="button" onclick="toggleTagChip('${tag}')" class="touch-btn text-[11px] px-2.5 py-1 rounded-full font-bold transition ${cur.includes(tag) ? 'bg-theme text-white shadow-xs' : 'bg-[#EAE3D9] text-[#5C4F44] hover:bg-theme-light'}">#${tag}</button>`).join('');
     }
-    function toggleTagChip(tag) {
-      const inp = document.getElementById("inputTags"); let cur = inp.value.split(/[,，\s]+/).filter(Boolean);
-      cur = cur.includes(tag) ? cur.filter(t => t !== tag) : [...cur, tag]; inp.value = cur.join(', '); renderModalQuickTagChips();
-    }
+    function toggleTagChip(tag) { const inp = document.getElementById("inputTags"); let cur = inp.value.split(/[,，\s]+/).filter(Boolean); cur = cur.includes(tag) ? cur.filter(t => t !== tag) : [...cur, tag]; inp.value = cur.join(', '); renderModalQuickTagChips(); }
     function updateDashboardStats() {
       document.getElementById("statUniquePlaces").innerText = appData.length;
-      const cityMap = {}, tagMap = {}, revisitList = [], yearMap = {}, monthSet = new Set(), allMem = [];
-      let totalPhotos = 0;
+      const cityMap = {}, tagMap = {}, revisitList = [], yearMap = {}, monthSet = new Set(), allMem = []; let totalPhotos = 0;
       appData.forEach(store => {
-        const ck = (store.city && store.city.trim()) ? store.city.trim() : (store.country || "其他");
-        cityMap[ck] = (cityMap[ck] || 0) + 1;
+        const ck = (store.city && store.city.trim()) ? store.city.trim() : (store.country || "其他"); cityMap[ck] = (cityMap[ck] || 0) + 1;
         (store.tags || []).forEach(tag => { const t = tag.trim(); if (t) tagMap[t] = (tagMap[t] || 0) + 1; });
-        const vs = store.visits || [];
-        if (vs.length > 1) revisitList.push({ storeId: store.id, name: store.name, count: vs.length, city: store.city });
+        const vs = store.visits || []; if (vs.length > 1) revisitList.push({ storeId: store.id, name: store.name, count: vs.length, city: store.city });
         vs.forEach(v => {
           const ps = getVisitPhotos(v); totalPhotos += ps.length;
           if (v.date) { monthSet.add(v.date.substring(0, 7)); const y = v.date.substring(0, 4); yearMap[y] = (yearMap[y] || 0) + 1; }
@@ -1873,8 +1746,7 @@
       renderExplorationStats(cityMap, revisitList, tagMap, yearMap);
       renderYearTimelinePills(Object.keys(yearMap).sort((a,b) => b.localeCompare(a)));
       allMem.sort((a, b) => new Date(b.date) - new Date(a.date));
-      renderRecentMemories(allMem.slice(0, 8));
-      renderOnThisDay(); updateBackupReminderUI();
+      renderRecentMemories(allMem.slice(0, 8)); renderOnThisDay(); updateBackupReminderUI();
     }
     function renderYearTimelinePills(years) {
       const c = document.getElementById("yearTimelinePills");
@@ -1888,29 +1760,22 @@
       renderListView();
     }
     function goToStoreDiaries(storeId) {
-      if (!storeId) return;
-      selectedDiaryStoreId = storeId;
+      if (!storeId) return; selectedDiaryStoreId = storeId;
       document.getElementById("filterCountry").value = ""; document.getElementById("filterRating").value = "all";
-      selectedDiaryCities.clear(); updateDiaryCityFilterUI(); selectedDiaryTags.clear(); updateDiaryTagFilterUI();
-      selectedYearFilter = "all";
+      selectedDiaryCities.clear(); updateDiaryCityFilterUI(); selectedDiaryTags.clear(); updateDiaryTagFilterUI(); selectedYearFilter = "all";
       renderYearTimelinePills(Array.from(new Set(appData.flatMap(s => (s.visits || []).map(v => v.date?.substring(0, 4)).filter(Boolean)))).sort((a,b)=>b.localeCompare(a)));
-      switchTab('list');
-      const l = document.getElementById("listView"); if (l) l.scrollTop = 0;
+      switchTab('list'); const l = document.getElementById("listView"); if (l) l.scrollTop = 0;
     }
     function clearFocusedStoreFilter() { selectedDiaryStoreId = null; renderListView(); }
     function goToYearDiaries(year) { selectedDiaryStoreId = null; switchTab('list'); document.getElementById("filterCountry").value = ""; selectedDiaryCities.clear(); updateDiaryCityFilterUI(); selectedDiaryTags.clear(); updateDiaryTagFilterUI(); setYearFilter(year); }
     function goToTagDiaries(tag) { selectedDiaryStoreId = null; switchTab('list'); document.getElementById("filterCountry").value = ""; selectedDiaryCities.clear(); updateDiaryCityFilterUI(); selectedYearFilter = "all"; setYearFilter("all"); selectedDiaryTags.clear(); selectedDiaryTags.add(tag); updateDiaryTagFilterUI(); renderListView(); }
-
     function renderExplorationStats(cityMap, revisitList, tagMap, yearMap) {
       const cc = document.getElementById("statCityBars"), sc = Object.entries(cityMap).sort((a,b)=>b[1]-a[1]);
       cc.innerHTML = !sc.length ? `<p class="text-[10px] text-sub">尚無城市紀錄</p>` : sc.slice(0, 5).map(([c, cnt]) => `<div class="space-y-0.5"><div class="flex justify-between text-[11px]"><span class="font-bold text-main">${c}</span><span class="text-sub font-semibold">${cnt} 個地點</span></div><div class="w-full h-2 bg-[#F2ECE4] rounded-full overflow-hidden"><div class="h-full bg-theme rounded-full transition-all duration-500" style="width: ${(cnt / (sc[0][1] || 1)) * 100}%"></div></div></div>`).join('');
-
       const rc = document.getElementById("statTopRevisitList"); revisitList.sort((a,b)=>b.count-a.count);
       rc.innerHTML = !revisitList.length ? `<p class="text-[10px] text-sub">目前尚未有多次回訪的地點，快去二訪想念的好店吧！</p>` : revisitList.slice(0, 3).map((item, idx) => `<div onclick="goToStoreDiaries('${item.storeId}')" class="touch-btn flex justify-between items-center bg-[#FAF8F5] hover:bg-theme-light p-2.5 rounded-xl border border-[#F0EBE3] transition cursor-pointer active:scale-[0.99]"><span class="font-bold text-main truncate pr-2">#${idx + 1} ${item.name} <span class="text-[10px] text-sub">(${item.city || '當地'})</span></span><span class="flex items-center space-x-1.5 flex-shrink-0"><span class="bg-theme-light text-theme text-[10px] px-2 py-0.5 rounded-full font-black whitespace-nowrap">訪過 ${item.count} 次</span><i class="fa-solid fa-chevron-right text-[10px] text-theme"></i></span></div>`).join('');
-
       const tc = document.getElementById("statTagsList"), st = Object.entries(tagMap).sort((a,b)=>b[1]-a[1]);
       tc.innerHTML = !st.length ? `<p class="text-[10px] text-sub">尚無分類標籤</p>` : st.slice(0, 8).map(([t, cnt]) => `<button type="button" onclick="goToTagDiaries('${t.replace(/'/g, "\\'")}')" class="touch-btn bg-[#F2ECE4] hover:bg-theme-light text-main hover:text-theme text-[11px] px-2.5 py-1 rounded-full font-medium flex items-center transition active:scale-95 border border-[#EAE3D9]">#${t} <b class="ml-1 text-theme font-black">${cnt}</b></button>`).join('');
-
       const yc = document.getElementById("statYearlyTrend"), sy = Object.entries(yearMap).sort((a,b)=>b[0].localeCompare(a[0]));
       yc.innerHTML = !sy.length ? `<p class="text-[10px] text-sub">尚無年度紀錄</p>` : sy.map(([y, cnt]) => `<div onclick="goToYearDiaries('${y}')" class="touch-btn flex items-center justify-between text-[11px] bg-[#FAF8F5] hover:bg-theme-light px-3 py-2 rounded-xl border border-[#F0EBE3] transition cursor-pointer"><span class="font-bold text-main flex items-center">📅 ${y} 年</span><span class="text-sub font-semibold flex items-center">留下了 <b class="text-theme mx-1">${cnt}</b> 則足跡<i class="fa-solid fa-chevron-right text-[10px] text-theme ml-1.5"></i></span></div>`).join('');
     }
@@ -1931,7 +1796,247 @@
       }).join('');
     }
 
-    // ==================== 搜尋與座標定位 ====================
+    // ==================== 免費開源雙引擎地理編碼＋候選清單＋迷你地圖選點 ====================
+    function cleanTaiwanText(str) {
+      if (!str) return "";
+      return str
+        .replace(/[（(][^）)]*[）)]/g, "") // 移除分店括號
+        .replace(/\d+樓.*$/g, "")          // 移除樓層
+        .replace(/[Bb]\d+.*$/g, "")
+        .replace(/地下.*$/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+    function buildProgressiveQueries(name, city, address) {
+      const cName = cleanTaiwanText(name), cCity = cleanTaiwanText(city), cAddr = cleanTaiwanText(address);
+      const list = [], seen = new Set();
+      const pushQ = (q) => { const s = (q || "").trim(); if (s && !seen.has(s)) { seen.add(s); list.push(s); } };
+      if (cAddr) {
+        const full = (cCity && !cAddr.startsWith(cCity) && !cAddr.startsWith(cCity.replace("台", "臺"))) ? `${cCity} ${cAddr}` : cAddr;
+        pushQ(full);
+        pushQ(full.replace(/台/g, "臺"));
+        // 去掉門牌號，退回到巷/路/段（免費開源圖資命中率最高）
+        const noDoor = full.replace(/\d+號.*$/, "").replace(/之\d+$/, "").trim();
+        if (noDoor && noDoor !== full) pushQ(noDoor);
+        const roadOnly = noDoor.replace(/\d+巷.*$/, "").replace(/\d+弄.*$/, "").trim();
+        if (roadOnly && roadOnly !== noDoor) pushQ(roadOnly);
+        pushQ(cAddr);
+      }
+      if (cName) {
+        if (cCity) pushQ(`${cCity} ${cName}`);
+        pushQ(cName);
+      }
+      return list;
+    }
+
+    async function queryOpenSourceGeocoders(queries) {
+      if (!navigator.onLine || !queries.length) return [];
+      const results = [], seenKeys = new Set();
+      const addCandidate = (title, subtitle, lat, lng, source) => {
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+        const key = `${lat.toFixed(4)}_${lng.toFixed(4)}`;
+        if (seenKeys.has(key)) return;
+        seenKeys.add(key);
+        results.push({ title: title || "搜尋結果", subtitle: subtitle || "", lat, lng, source });
+      };
+
+      // 依序嘗試最多前 3 組遞進查詢（全址 -> 去門牌 -> 店名），直到找到足夠候選
+      for (let i = 0; i < Math.min(queries.length, 3); i++) {
+        const q = queries[i];
+        const [nomRes, phoRes] = await Promise.allSettled([
+          fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&countrycodes=tw,jp&limit=4&accept-language=zh-TW`).then(r => r.json()),
+          fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=4`).then(r => r.json())
+        ]);
+        if (nomRes.status === 'fulfilled' && Array.isArray(nomRes.value)) {
+          nomRes.value.forEach(p => {
+            const parts = (p.display_name || "").split(',');
+            addCandidate(parts[0], parts.slice(1, 4).join(',').trim(), parseFloat(p.lat), parseFloat(p.lon), "OSM");
+          });
+        }
+        if (phoRes.status === 'fulfilled' && phoRes.value && Array.isArray(phoRes.value.features)) {
+          phoRes.value.features.forEach(f => {
+            const c = f.geometry?.coordinates, pr = f.properties || {};
+            if (c && c.length >= 2) {
+              const title = pr.name || pr.street || pr.city || q;
+              const sub = [pr.city || pr.county || "", pr.district || "", pr.street || "", pr.housenumber || ""].filter(Boolean).join(" ");
+              addCandidate(title, sub, parseFloat(c[1]), parseFloat(c[0]), "Photon");
+            }
+          });
+        }
+        if (results.length >= 4) break;
+      }
+      return results.slice(0, 5);
+    }
+
+    function renderModalGeoCandidates(candidates) {
+      currentGeoCandidates = candidates || [];
+      const box = document.getElementById("modalGeoCandidates"); if (!box) return;
+      if (!currentGeoCandidates.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+      box.classList.remove("hidden");
+      box.innerHTML = `<div class="text-[10px] font-bold text-theme px-1 pb-0.5">👇 點選最接近的位置（或到下方小地圖拖曳微調）：</div>` +
+        currentGeoCandidates.map((c, idx) => `
+          <button type="button" onclick="selectModalGeoCandidate(${idx})" class="touch-btn w-full text-left p-1.5 hover:bg-theme-light rounded-lg border border-transparent hover:border-[#E0D7CC] flex items-center justify-between gap-2 transition">
+            <div class="min-w-0">
+              <div class="font-bold text-main text-[11px] truncate">${c.title}</div>
+              <div class="text-[9px] text-sub truncate">${c.subtitle || `${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}`}</div>
+            </div>
+            <span class="text-[9px] bg-[#F5F0E8] text-theme px-1.5 py-0.5 rounded font-bold flex-shrink-0">${c.source}</span>
+          </button>
+        `).join('');
+    }
+
+    function selectModalGeoCandidate(idx) {
+      const c = currentGeoCandidates[idx]; if (!c) return;
+      pendingLocation = { lat: c.lat, lng: c.lng };
+      document.getElementById("inputCoords").value = `${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}`;
+      const st = document.getElementById("geoStatusText");
+      st.innerText = `✅ 已套用「${c.title}」(${c.lat.toFixed(4)}, ${c.lng.toFixed(4)})，可在下方小地圖微調！`;
+      st.className = "text-[10px] text-center font-bold text-green-600";
+      toggleEntryMiniMap(true);
+      syncEntryMiniMap(c.lat, c.lng, 16);
+      if (map) map.flyTo([c.lat, c.lng], 16);
+    }
+
+    function toggleEntryMiniMap(forceOpen) {
+      const box = document.getElementById("entryMiniMapBox"), btn = document.getElementById("toggleMiniMapBtn");
+      if (!box) return;
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : box.classList.contains("hidden");
+      box.classList.toggle("hidden", !shouldOpen);
+      if (btn) btn.innerHTML = shouldOpen
+        ? `<i class="fa-solid fa-chevron-up text-theme"></i><span>收合內建小地圖</span>`
+        : `<i class="fa-solid fa-map-pin text-theme"></i><span>🗺️ 展開內建小地圖（直接點選或拖曳圖釘）</span>`;
+      if (shouldOpen) setTimeout(() => initOrRefreshEntryMiniMap(), 160);
+    }
+
+    function initOrRefreshEntryMiniMap() {
+      const el = document.getElementById("entryMiniMap"); if (!el) return;
+      if (typeof L === 'undefined') {
+        el.innerHTML = `<div class="h-full flex items-center justify-center bg-[#FAF8F5] text-[11px] text-sub p-3 text-center">離線模式無法載入地圖圖資，請連線後使用或直接輸入座標。</div>`;
+        return;
+      }
+      const city = document.getElementById("inputCity").value.trim();
+      const cityCoords = TAIWAN_CITIES[city] || [24.8138, 120.9675];
+      const lat = pendingLocation ? pendingLocation.lat : cityCoords[0];
+      const lng = pendingLocation ? pendingLocation.lng : cityCoords[1];
+      const zoom = pendingLocation ? 16 : 13;
+
+      if (!entryMiniMap) {
+        entryMiniMap = L.map('entryMiniMap', { zoomControl: true }).setView([lat, lng], zoom);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(entryMiniMap);
+        entryMiniMarker = L.marker([lat, lng], { draggable: true }).addTo(entryMiniMap);
+        const onPinMoved = (nLat, nLng) => {
+          pendingLocation = { lat: nLat, lng: nLng };
+          document.getElementById("inputCoords").value = `${nLat.toFixed(5)}, ${nLng.toFixed(5)}`;
+          const st = document.getElementById("geoStatusText");
+          st.innerText = `📌 已透過小地圖鎖定座標 (${nLat.toFixed(5)}, ${nLng.toFixed(5)})`;
+          st.className = "text-[10px] text-center font-bold text-theme";
+        };
+        entryMiniMarker.on('dragend', () => { const p = entryMiniMarker.getLatLng(); onPinMoved(p.lat, p.lng); });
+        entryMiniMap.on('click', (e) => { entryMiniMarker.setLatLng(e.latlng); onPinMoved(e.latlng.lat, e.latlng.lng); });
+      } else {
+        entryMiniMap.invalidateSize();
+        syncEntryMiniMap(lat, lng, zoom);
+      }
+    }
+
+    function syncEntryMiniMap(lat, lng, zoom = 16) {
+      if (!entryMiniMap || !entryMiniMarker) return;
+      entryMiniMap.invalidateSize();
+      entryMiniMarker.setLatLng([lat, lng]);
+      entryMiniMap.setView([lat, lng], zoom);
+    }
+
+    async function reverseFillAddressFromPending(silent = false) {
+      if (!pendingLocation) return !silent && alert("請先在地圖上點選一個位置！");
+      if (!navigator.onLine) return !silent && alert("離線狀態無法反查地址。");
+      try {
+        const d = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${pendingLocation.lat}&lon=${pendingLocation.lng}&accept-language=zh-TW`)).json();
+        if (d && d.address) {
+          const countryEl = document.getElementById("inputCountry"), cityEl = document.getElementById("inputCity"), addrEl = document.getElementById("inputStoreAddress");
+          if (d.address.country && (!silent || !countryEl.value)) countryEl.value = d.address.country;
+          const city = d.address.city || d.address.county || d.address.town || "";
+          if (city && (!silent || !cityEl.value || cityEl.value === "新竹市")) cityEl.value = city;
+          const road = (d.address.road || "") + (d.address.house_number ? d.address.house_number + "號" : "");
+          if (road && (!silent || !addrEl.value)) addrEl.value = road;
+          if (!silent) showToast("🔄 已依圖釘位置補填縣市與路名！");
+        }
+      } catch(e) { if (!silent) alert("暫時無法反查此處地址。"); }
+    }
+
+    function hideGeoHelpers() {
+      const box = document.getElementById("modalGeoCandidates"); if (box) { box.classList.add("hidden"); box.innerHTML = ""; }
+      toggleEntryMiniMap(false);
+    }
+
+    function extractCoordsFromText(val) {
+      if (!val || !val.trim()) return null;
+      // 優先解析 Google Maps 精準圖釘 !3d...!4d...，其次 @lat,lng 或 ?q=lat,lng，最後一般 lat, lng
+      let m = val.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+      if (!m) m = val.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+      if (!m) m = val.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/);
+      if (!m) m = val.match(/(-?\d+\.\d+)[,\s]+(-?\d+\.\d+)/);
+      if (!m) return null;
+      const lat = parseFloat(m[1]), lng = parseFloat(m[2]);
+      return (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) ? { lat, lng } : null;
+    }
+
+    async function autoSearchRestaurantLocation() {
+      const name = document.getElementById("inputStoreName").value.trim(), city = document.getElementById("inputCity").value.trim(), address = document.getElementById("inputStoreAddress").value.trim(), st = document.getElementById("geoStatusText");
+      if (!name && !address) return alert("請至少填寫「地點名稱」或「詳細地址」！");
+      st.innerText = "🔍 正在透過免費開源圖資（OSM ＋ Photon）搜尋中..."; st.className = "text-[10px] text-center font-bold text-theme animate-pulse";
+      const qs = buildProgressiveQueries(name, city, address);
+      const candidates = await queryOpenSourceGeocoders(qs);
+      renderModalGeoCandidates(candidates);
+      if (candidates.length) {
+        selectModalGeoCandidate(0);
+      } else {
+        const fb = TAIWAN_CITIES[city] || [24.8138, 120.9675]; pendingLocation = { lat: fb[0], lng: fb[1] };
+        st.innerText = `⚠️ 免費圖資查無此門牌或店名，已帶您飛到 ${city || '當地'}，請直接在小地圖點選位置！`;
+        st.className = "text-[10px] text-center font-bold text-amber-600";
+        toggleEntryMiniMap(true); syncEntryMiniMap(fb[0], fb[1], 13);
+      }
+    }
+    async function smartFetchCoordsFromAddress() {
+      const address = document.getElementById("inputStoreAddress").value.trim(), city = document.getElementById("inputCity").value.trim(), name = document.getElementById("inputStoreName").value.trim(), st = document.getElementById("geoStatusText");
+      if (!address && !name) return alert("請先填寫上方的「詳細地址」或「地點名稱」！");
+      st.innerText = "🪄 正在清理地址並透過開源圖資免費換算座標..."; st.className = "text-[10px] text-center font-bold text-emerald-700 animate-pulse";
+      const qs = buildProgressiveQueries(name, city, address);
+      const candidates = await queryOpenSourceGeocoders(qs);
+      renderModalGeoCandidates(candidates);
+      if (candidates.length) {
+        selectModalGeoCandidate(0);
+      } else {
+        const fb = TAIWAN_CITIES[city] || [24.8138, 120.9675]; pendingLocation = { lat: fb[0], lng: fb[1] };
+        st.innerText = `⚠️ 此地址尚未收錄於開源圖資，已展開小地圖，請直接點選店門口位置！`; st.className = "text-[10px] text-center font-bold text-amber-600";
+        toggleEntryMiniMap(true); syncEntryMiniMap(fb[0], fb[1], 13);
+      }
+    }
+    function handleManualCoordsInput(val) {
+      const parsed = extractCoordsFromText(val);
+      if (parsed) {
+        pendingLocation = parsed;
+        document.getElementById("inputCoords").value = `${parsed.lat.toFixed(5)}, ${parsed.lng.toFixed(5)}`;
+        const st = document.getElementById("geoStatusText"); st.innerText = `🎯 已鎖定座標！(${parsed.lat.toFixed(5)}, ${parsed.lng.toFixed(5)})`; st.className = "text-[10px] text-center font-bold text-theme";
+        syncEntryMiniMap(parsed.lat, parsed.lng, 16);
+        if (map) map.flyTo([parsed.lat, parsed.lng], 16);
+      }
+    }
+    function applyManualCoordsNow() { const v = document.getElementById("inputCoords").value.trim(); if (!v) return alert("請先填入座標或貼上地圖連結！"); handleManualCoordsInput(v); if (pendingLocation) alert("✅ 已成功鎖定該座標！"); else alert("⚠️ 無法辨識這段格式，請貼上如 24.8085, 120.9712 的座標！"); }
+    async function pasteFromClipboard() { try { const t = await navigator.clipboard.readText(); document.getElementById("inputCoords").value = t; handleManualCoordsInput(t); } catch(e) { alert("請長按輸入框貼上座標！"); } }
+    function autoLocateCurrentSpot() {
+      if (!navigator.geolocation) return alert("手機不支援 GPS 定位！");
+      const st = document.getElementById("geoStatusText"); st.innerText = "🛰️ 正在讀取手機現場真實 GPS 座標...";
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const lat = pos.coords.latitude, lng = pos.coords.longitude; pendingLocation = { lat, lng };
+        document.getElementById("inputCoords").value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+        st.innerText = `✅ 現場定位成功！(${lat.toFixed(4)}, ${lng.toFixed(4)})`; st.className = "text-[10px] text-center font-bold text-green-600";
+        syncEntryMiniMap(lat, lng, 17);
+        if (map) map.flyTo([lat, lng], 16);
+        reverseFillAddressFromPending(true);
+      }, () => { st.innerText = "❌ 定位失敗，請確認手機已開啟定位權限！"; }, { enableHighAccuracy: true, timeout: 8000 });
+    }
+
+    // ==================== 主地圖搜尋 (站內 + OSM + Photon) ====================
     let searchTimeout = null;
     function handleSearch(val) {
       clearTimeout(searchTimeout);
@@ -1939,24 +2044,22 @@
       if (!val || !val.trim()) { card.classList.add("hidden"); clearBtn.classList.add("hidden"); return; }
       clearBtn.classList.remove("hidden"); const v = val.trim().toLowerCase();
       const local = appData.filter(s => (s.name && s.name.toLowerCase().includes(v)) || (s.address && s.address.toLowerCase().includes(v)) || (s.city && s.city.toLowerCase().includes(v)) || (s.tags && s.tags.some(t => t.toLowerCase().includes(v))));
-      searchTimeout = setTimeout(() => {
+      searchTimeout = setTimeout(async () => {
         let html = "";
         if (local.length) {
           html += `<div class="text-[10px] font-bold text-theme px-2 py-0.5">我的日記中已有記錄：</div>`;
           local.forEach(item => { html += `<div onclick="quickFlyTo('${item.name.replace(/'/g, "\\'")}', ${item.lat}, ${item.lng})" class="touch-btn flex items-center justify-between p-2 hover:bg-theme-light rounded-xl cursor-pointer"><div><h4 class="font-bold text-main text-xs">${item.name}</h4><p class="text-[10px] text-sub truncate">${item.city} · ${item.address || ''}</p></div><span class="text-[10px] bg-theme-light text-theme px-2 py-0.5 rounded-full font-bold whitespace-nowrap">前往</span></div>`; });
         }
         if (!navigator.onLine) { if (!html) html = `<div class="p-3 text-center text-xs text-sub">離線模式下僅可搜尋日記內已存地點</div>`; card.innerHTML = html; card.classList.remove("hidden"); return; }
-        fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(val)}&countrycodes=tw,jp&limit=4&accept-language=zh-TW`).then(r => r.json()).then(res => {
-          if (res && res.length) {
-            html += `<div class="text-[10px] font-bold text-gray-400 px-2 py-0.5 mt-1">地圖外部地點：</div>`;
-            res.forEach(p => {
-              const parts = p.display_name.split(','), title = parts[0], addr = parts.slice(1, 4).join(',');
-              html += `<div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded-xl"><div class="pr-2 truncate cursor-pointer" onclick="quickFlyTo('${title.replace(/'/g, "\\'")}', ${p.lat}, ${p.lon})"><h4 class="font-bold text-main text-xs truncate">${title}</h4><p class="text-[10px] text-sub truncate">${addr}</p></div><button onclick="selectAndAddFromSearch('${title.replace(/'/g, "\\'")}', '${addr.replace(/'/g, "\\'")}', ${p.lat}, ${p.lon})" class="touch-btn bg-theme text-white text-[11px] font-bold px-2.5 py-1 rounded-xl shadow-xs whitespace-nowrap active:scale-95">記這家</button></div>`;
-            });
-          }
-          if (!html) html = `<div class="p-3 text-center text-xs text-gray-400">查無結果，可直接點「寫篇日記」記錄</div>`;
-          card.innerHTML = html; card.classList.remove("hidden");
-        }).catch(() => { if (html) { card.innerHTML = html; card.classList.remove("hidden"); } });
+        const ext = await queryOpenSourceGeocoders([cleanTaiwanText(val)]);
+        if (ext.length) {
+          html += `<div class="text-[10px] font-bold text-gray-400 px-2 py-0.5 mt-1">開源地圖外部地點：</div>`;
+          ext.forEach(p => {
+            html += `<div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded-xl"><div class="pr-2 truncate cursor-pointer" onclick="quickFlyTo('${p.title.replace(/'/g, "\\'")}', ${p.lat}, ${p.lng})"><h4 class="font-bold text-main text-xs truncate">${p.title}</h4><p class="text-[10px] text-sub truncate">${p.subtitle || `${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`}</p></div><button onclick="selectAndAddFromSearch('${p.title.replace(/'/g, "\\'")}', '${p.subtitle.replace(/'/g, "\\'")}', ${p.lat}, ${p.lng})" class="touch-btn bg-theme text-white text-[11px] font-bold px-2.5 py-1 rounded-xl shadow-xs whitespace-nowrap active:scale-95">記這家</button></div>`;
+          });
+        }
+        if (!html) html = `<div class="p-3 text-center text-xs text-gray-400">查無結果，可用「📌 點地圖記一篇」直接選點</div>`;
+        card.innerHTML = html; card.classList.remove("hidden");
       }, 350);
     }
     function clearSearch() { document.getElementById("homeSearchInput").value = ""; handleSearch(""); }
@@ -1977,81 +2080,11 @@
       document.getElementById("inputDate").value = new Date().toISOString().split("T")[0];
       document.getElementById("inputTags").value = "景點"; document.getElementById("inputReview").value = ""; document.getElementById("inputCost").value = "";
       document.getElementById("inputRevisit").checked = true; document.getElementById("modalDeleteBtn").classList.add("hidden");
-      renderPhotosThumbnails(); renderModalQuickTagChips(); setRating(4.5);
+      hideGeoHelpers(); renderPhotosThumbnails(); renderModalQuickTagChips(); setRating(4.5);
       document.getElementById("searchResultsCard").classList.add("hidden"); document.getElementById("entryModal").classList.remove("hidden");
     }
-    async function autoSearchRestaurantLocation() {
-      const name = document.getElementById("inputStoreName").value.trim(), city = document.getElementById("inputCity").value.trim(), address = document.getElementById("inputStoreAddress").value.trim(), st = document.getElementById("geoStatusText");
-      if (!name && !address) return alert("請至少填寫「地點名稱」或「詳細地址」！");
-      st.innerText = "🔍 正在以地址優先搜尋地圖座標中..."; st.className = "text-[10px] text-center font-bold text-theme animate-pulse";
-      const qs = [];
-      if (address) { qs.push({ q: address.startsWith(city) ? address : `${city} ${address}`.trim(), type: 'address' }); qs.push({ q: address, type: 'address' }); if (name) qs.push({ q: `${city} ${name} ${address}`.trim(), type: 'full' }); }
-      if (name) { qs.push({ q: `${city} ${name}`.trim(), type: 'name' }); qs.push({ q: name, type: 'name' }); }
-      let found = null, mt = '';
-      if (navigator.onLine) {
-        for (const it of qs) {
-          if (!it.q) continue;
-          try { const d = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(it.q)}&countrycodes=tw,jp&limit=1&accept-language=zh-TW`)).json(); if (d && d.length) { found = { lat: parseFloat(d[0].lat), lng: parseFloat(d[0].lon) }; mt = it.type; break; } } catch(e) {}
-        }
-      }
-      if (found) {
-        pendingLocation = found; document.getElementById("inputCoords").value = `${found.lat.toFixed(5)}, ${found.lng.toFixed(5)}`;
-        st.innerText = `${mt === 'address' ? '✅ 透過「詳細地址」精準定位成功！' : mt === 'name' ? '✅ 透過「店名/景點」定位成功！' : '✅ 定位查找成功！'} (${found.lat.toFixed(4)}, ${found.lng.toFixed(4)})`;
-        st.className = "text-[10px] text-center font-bold text-green-600"; if (map) map.flyTo([found.lat, found.lng], 16);
-      } else {
-        const fb = TAIWAN_CITIES[city] || [24.8138, 120.9675]; pendingLocation = { lat: fb[0], lng: fb[1] };
-        st.innerText = `⚠️ 查無相符門牌或店名，已先設於 ${city || '當地'} 中心，請在方法二貼座標修正！`; st.className = "text-[10px] text-center font-bold text-amber-600";
-      }
-    }
-    async function smartFetchCoordsFromAddress() {
-      const address = document.getElementById("inputStoreAddress").value.trim(), city = document.getElementById("inputCity").value.trim(), name = document.getElementById("inputStoreName").value.trim(), st = document.getElementById("geoStatusText");
-      if (!address && !name) return alert("請先填寫上方的「詳細地址」或「地點名稱」！");
-      st.innerText = "🪄 正在為您智慧抓取經緯度座標中..."; st.className = "text-[10px] text-center font-bold text-emerald-700 animate-pulse";
-      const fa = address.startsWith(city) ? address : `${city}${address}`;
-      const qs = [fa, fa.replace(/\d+號.*$/, ''), fa.replace(/\d+巷.*$/, ''), address, `${city} ${name}`.trim()].filter(Boolean);
-      let found = null, used = "";
-      for (const q of qs) {
-        try { const d = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&countrycodes=tw,jp&limit=1&accept-language=zh-TW`)).json(); if (d && d.length) { found = { lat: parseFloat(d[0].lat), lng: parseFloat(d[0].lon) }; used = q; break; } } catch(e) {}
-      }
-      if (found) {
-        document.getElementById("inputCoords").value = `${found.lat.toFixed(5)}, ${found.lng.toFixed(5)}`; pendingLocation = found;
-        st.innerText = `🎯 成功依「${used}」換算座標 (${found.lat.toFixed(4)}, ${found.lng.toFixed(4)})！可手動修改`; st.className = "text-[10px] text-center font-bold text-emerald-600";
-        if (map) map.flyTo([found.lat, found.lng], 16);
-      } else { st.innerText = `❌ 無法自動換算此地址，請手動貼上 Google 座標！`; st.className = "text-[10px] text-center font-bold text-amber-600"; }
-    }
-    function handleManualCoordsInput(val) {
-      if (!val || !val.trim()) return;
-      const m = val.match(/([0-9]+\.[0-9]+)[,\s]+([0-9]+\.[0-9]+)/);
-      if (m) {
-        const lat = parseFloat(m[1]), lng = parseFloat(m[2]); pendingLocation = { lat, lng };
-        const st = document.getElementById("geoStatusText"); st.innerText = `🎯 方法二已鎖定手動座標！(${lat.toFixed(5)}, ${lng.toFixed(5)})`; st.className = "text-[10px] text-center font-bold text-theme";
-        if (map) map.flyTo([lat, lng], 16);
-      }
-    }
-    function applyManualCoordsNow() { const v = document.getElementById("inputCoords").value.trim(); if (!v) return alert("請先填入或貼上經緯度座標！"); handleManualCoordsInput(v); alert("✅ 已成功鎖定該座標！"); }
-    async function pasteFromClipboard() { try { const t = await navigator.clipboard.readText(); document.getElementById("inputCoords").value = t; handleManualCoordsInput(t); } catch(e) { alert("請長按輸入框貼上座標！"); } }
-    function autoLocateCurrentSpot() {
-      if (!navigator.geolocation) return alert("手機不支援 GPS 定位！");
-      const st = document.getElementById("geoStatusText"); st.innerText = "🛰️ 正在讀取手機現場真實 GPS 座標...";
-      navigator.geolocation.getCurrentPosition(async (pos) => {
-        const lat = pos.coords.latitude, lng = pos.coords.longitude; pendingLocation = { lat, lng };
-        document.getElementById("inputCoords").value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-        st.innerText = `✅ 現場定位成功！(${lat.toFixed(4)}, ${lng.toFixed(4)})`; st.className = "text-[10px] text-center font-bold text-green-600";
-        if (map) map.flyTo([lat, lng], 16);
-        if (navigator.onLine) {
-          try {
-            const d = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=zh-TW`)).json();
-            if (d && d.address) {
-              if (d.address.country) document.getElementById("inputCountry").value = d.address.country;
-              const city = d.address.city || d.address.county || d.address.town || ""; if (city) document.getElementById("inputCity").value = city;
-              const road = (d.address.road || "") + (d.address.house_number ? d.address.house_number + "號" : ""); if (road) document.getElementById("inputStoreAddress").value = road;
-            }
-          } catch(e) {}
-        }
-      }, () => { st.innerText = "❌ 定位失敗，請確認手機已開啟定位權限！"; }, { enableHighAccuracy: true, timeout: 8000 });
-    }
 
-    // ==================== 匯入與圖片壓縮 (新照片 1000px 優先 WebP) ====================
+    // ==================== 匯入與圖片壓縮 ====================
     function importGoogleMapsData(event) {
       const file = event.target.files[0]; if (!file) return;
       const reader = new FileReader();
@@ -2083,20 +2116,15 @@
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
-          const parsed = JSON.parse(e.target.result);
-          let restList = [], wishList = [], hasW = false;
+          const parsed = JSON.parse(e.target.result); let restList = [], wishList = [], hasW = false;
           if (Array.isArray(parsed)) restList = parsed;
-          else if (parsed && Array.isArray(parsed.restaurants)) {
-            restList = parsed.restaurants;
-            if (Array.isArray(parsed.wishlists)) { wishList = parsed.wishlists; hasW = true; }
-          }
+          else if (parsed && Array.isArray(parsed.restaurants)) { restList = parsed.restaurants; if (Array.isArray(parsed.wishlists)) { wishList = parsed.wishlists; hasW = true; } }
           if (!restList.length && !wishList.length) return alert("備份檔無任何資料！");
           openImportPreviewModal({ type: 'backup', fileName: file.name, exportDate: parsed.exportDate || null, restaurants: restList, wishlists: wishList, hasWishlists: hasW });
         } catch(err) { alert("匯入失敗，請確認檔案格式是否正確。"); }
       };
       reader.readAsText(file); event.target.value = ""; toggleBackupMenu();
     }
-
     async function handlePhotosSelect(event) {
       const files = Array.from(event.target.files); if (!files.length) return;
       for (const file of files) uploadedPhotosList.push(await compressSingleImage(file));
@@ -2116,34 +2144,27 @@
       grid.innerHTML = uploadedPhotosList.length ? uploadedPhotosList.map((src, idx) => `<div class="relative rounded-xl overflow-hidden border border-[#EAE3D9] h-20"><img src="${src}" class="w-full h-full object-cover" /><button type="button" onclick="removePhotoAtIndex(${idx})" class="touch-btn absolute top-1 right-1 bg-black/60 hover:bg-red-600 text-white w-5 h-5 rounded-full flex items-center justify-center text-[10px]"><i class="fa-solid fa-xmark"></i></button></div>`).join('') : "";
     }
 
-    // ==================== 儲存與刪除 (寫入回收桶) ====================
+    // ==================== 儲存與刪除 ====================
     async function confirmSaveRecord() {
-      const name = document.getElementById("inputStoreName").value.trim();
-      const country = document.getElementById("inputCountry").value.trim() || "台灣";
-      const city = document.getElementById("inputCity").value.trim() || "新竹市";
-      const address = document.getElementById("inputStoreAddress").value.trim();
-      const date = document.getElementById("inputDate").value, cost = document.getElementById("inputCost").value;
+      const name = document.getElementById("inputStoreName").value.trim(), country = document.getElementById("inputCountry").value.trim() || "台灣", city = document.getElementById("inputCity").value.trim() || "新竹市";
+      const address = document.getElementById("inputStoreAddress").value.trim(), date = document.getElementById("inputDate").value, cost = document.getElementById("inputCost").value;
       const review = document.getElementById("inputReview").value, revisit = document.getElementById("inputRevisit").checked;
       const tags = document.getElementById("inputTags").value.split(/[,，\s]+/).filter(Boolean);
       if (!name) return alert("請輸入地點名稱！");
-
-      const mv = document.getElementById("inputCoords").value.trim();
-      if (mv) { const m = mv.match(/([0-9]+\.[0-9]+)[,\s]+([0-9]+\.[0-9]+)/); if (m) pendingLocation = { lat: parseFloat(m[1]), lng: parseFloat(m[2]) }; }
+      const parsedCoords = extractCoordsFromText(document.getElementById("inputCoords").value.trim());
+      if (parsedCoords) pendingLocation = parsedCoords;
       let fc = pendingLocation;
       if (!fc && city) { for (const c in TAIWAN_CITIES) { if (city.includes(c) || address.includes(c)) { fc = { lat: TAIWAN_CITIES[c][0], lng: TAIWAN_CITIES[c][1] }; break; } } }
       const photos = [...uploadedPhotosList];
-
       try {
         if (currentModalMode === 'EDIT') {
           const store = appData.find(s => s.id === editingStoreId);
           if (store) {
             store.name = name; store.country = country; store.city = city; store.address = address;
-            if (fc) { store.lat = fc.lat; store.lng = fc.lng; }
-            store.tags = tags;
+            if (fc) { store.lat = fc.lat; store.lng = fc.lng; } store.tags = tags;
             const visit = store.visits.find(v => v.visitId === editingVisitId);
             if (visit) { Object.assign(visit, { date, rating: currentRatingValue, cost: cost ? Number(cost) : null, review, revisit, photos }); delete visit.photo; }
-            store.visits.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
-            await dbPut(store);
+            store.visits.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0)); await dbPut(store);
           }
         } else if (currentModalMode === 'REVISIT') {
           const store = appData.find(s => s.id === editingStoreId);
@@ -2152,14 +2173,10 @@
             if (fc) { store.lat = fc.lat; store.lng = fc.lng; }
             store.visits.unshift({ visitId: "v_" + Date.now() + "_" + Math.random().toString(36).substr(2, 5), date, rating: currentRatingValue, cost: cost ? Number(cost) : null, revisit, review, photos });
             store.visits.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
-            store.tags = Array.from(new Set([...(store.tags || []), ...tags]));
-            await dbPut(store);
+            store.tags = Array.from(new Set([...(store.tags || []), ...tags])); await dbPut(store);
           }
         } else {
-          const newStore = {
-            id: "store_" + Date.now(), name, country, city, address, lat: fc ? fc.lat : null, lng: fc ? fc.lng : null, tags: tags.length ? tags : ["回憶"],
-            visits: [{ visitId: "v_" + Date.now() + "_" + Math.random().toString(36).substr(2, 5), date, rating: currentRatingValue, cost: cost ? Number(cost) : null, revisit, review, photos }]
-          };
+          const newStore = { id: "store_" + Date.now(), name, country, city, address, lat: fc ? fc.lat : null, lng: fc ? fc.lng : null, tags: tags.length ? tags : ["回憶"], visits: [{ visitId: "v_" + Date.now() + "_" + Math.random().toString(36).substr(2, 5), date, rating: currentRatingValue, cost: cost ? Number(cost) : null, revisit, review, photos }] };
           await dbPut(newStore); appData.unshift(newStore);
           if (unlockingWishId) {
             const uw = wishlists.find(w => w.id === unlockingWishId);
@@ -2172,10 +2189,8 @@
         alert(err.name === 'QuotaExceededError' || err.code === 22 ? "❌ 儲存失敗：本機儲存配額已滿！請試試「照片瘦身」或匯出備份。" : `❌ 儲存失敗：${err.message || '寫入異常'}`);
       }
     }
-
     async function deleteCurrentEditingVisit() {
-      if (!editingStoreId) return;
-      const store = appData.find(s => s.id === editingStoreId); if (!store) return;
+      if (!editingStoreId) return; const store = appData.find(s => s.id === editingStoreId); if (!store) return;
       if (store.visits.length <= 1) {
         if (confirm(`這是「${store.name}」唯一的紀錄，確定要移至回收桶嗎？（保留 30 天內可還原）`)) {
           await moveToTrash('store', store.name, `${store.city || store.country || ''} · 共 ${store.visits.length} 筆造訪`, { store });
@@ -2189,8 +2204,7 @@
       if (targetVisit && confirm(`確定要將「${store.name}」這次筆記 (${targetVisit.date}) 移至回收桶嗎？（保留 30 天內可還原）`)) {
         const { visits: _ignore, ...storeMeta } = store;
         await moveToTrash('visit', `${store.name} (${targetVisit.date || '無日期'})`, `★ ${Number(targetVisit.rating).toFixed(1)} · ${targetVisit.review || '單次造訪'}`, { storeId: store.id, storeMeta, visit: targetVisit });
-        store.visits = store.visits.filter(v => v.visitId !== editingVisitId);
-        await dbPut(store); closeModal(); refreshViews(); updateDashboardStats(); showToast("🗑️ 已移至回收桶（30天內可還原）");
+        store.visits = store.visits.filter(v => v.visitId !== editingVisitId); await dbPut(store); closeModal(); refreshViews(); updateDashboardStats(); showToast("🗑️ 已移至回收桶（30天內可還原）");
       }
     }
     async function deleteRestaurant(storeId) {
@@ -2209,23 +2223,15 @@
       if (confirm(`確定要將這次筆記 (${targetVisit.date || ''}) 移至回收桶嗎？（保留 30 天內可還原）`)) {
         const { visits: _ignore, ...storeMeta } = store;
         await moveToTrash('visit', `${store.name} (${targetVisit.date || '無日期'})`, `★ ${Number(targetVisit.rating).toFixed(1)} · ${targetVisit.review || '單次造訪'}`, { storeId: store.id, storeMeta, visit: targetVisit });
-        store.visits = store.visits.filter(v => v.visitId !== visitId);
-        await dbPut(store); refreshViews(); updateDashboardStats(); showToast("🗑️ 已移至回收桶（30天內可還原）");
+        store.visits = store.visits.filter(v => v.visitId !== visitId); await dbPut(store); refreshViews(); updateDashboardStats(); showToast("🗑️ 已移至回收桶（30天內可還原）");
       }
     }
 
-    // ==================== 地圖與日記列表渲染 ====================
-    function refreshViews() {
-      initCountryFilter(); updateDiaryCityFilterUI(); updateWishCityFilterUI();
-      updateDiaryTagFilterUI(); updateWishTagFilterUI(); renderMapCategoryChips(); renderMarkers(); renderListView();
-    }
-    function initCountryFilter() {
-      const cs = new Set(appData.map(i => i.country).filter(Boolean));
-      document.getElementById("filterCountry").innerHTML = `<option value="">全部國家 (${cs.size})</option>` + [...cs].map(c => `<option value="${c}">${c}</option>`).join('');
-    }
+    // ==================== 地圖、日記列表、表單與導覽 ====================
+    function refreshViews() { initCountryFilter(); updateDiaryCityFilterUI(); updateWishCityFilterUI(); updateDiaryTagFilterUI(); updateWishTagFilterUI(); renderMapCategoryChips(); renderMarkers(); renderListView(); }
+    function initCountryFilter() { const cs = new Set(appData.map(i => i.country).filter(Boolean)); document.getElementById("filterCountry").innerHTML = `<option value="">全部國家 (${cs.size})</option>` + [...cs].map(c => `<option value="${c}">${c}</option>`).join(''); }
     function onCountryChange() { selectedDiaryStoreId = null; renderListView(); }
     function onRatingChange() { selectedDiaryStoreId = null; renderListView(); }
-
     function renderMapCategoryChips() {
       const c = document.getElementById("mapCategoryChips"); if (!c) return;
       const tc = {}; appData.forEach(s => (s.tags || []).forEach(t => { const cl = t.trim(); if (cl) tc[cl] = (tc[cl] || 0) + 1; }));
@@ -2248,18 +2254,7 @@
         const rb = latest.revisit ? `<span style="color:var(--ui-theme); font-weight:900; background:var(--ui-theme-light); padding:2px 6px; border-radius:6px;">值得再訪 👍</span>` : `<span style="color:#71717A; font-weight:bold; background:#F4F4F5; padding:2px 6px; border-radius:6px;">探訪留念</span>`;
         const ph = photos.length ? `<div onclick="openLightboxByData('${item.id}', '${latest.visitId}', 0)" class="touch-btn relative mb-1.5 cursor-pointer rounded-xl overflow-hidden bg-[#F5F0E8] flex items-center justify-center max-h-32 p-1"><img src="${photos[0]}" style="max-height:120px; max-width:100%; object-fit:contain; border-radius:8px;" />${photos.length > 1 ? `<span style="position:absolute; bottom:4px; right:4px; background:rgba(0,0,0,0.6); color:white; font-size:9px; font-weight:bold; padding:1px 5px; border-radius:4px;">📷 ${photos.length}張</span>` : ''}</div>` : '';
         const infoUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${item.city || ''} ${item.name}`.trim())}`;
-        const content = `
-          <div style="font-family:-apple-system,sans-serif;width:225px;">
-            <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:10px;background:var(--ui-theme-light);color:var(--ui-theme);padding:1px 6px;border-radius:4px;font-weight:bold;">${item.country || ''} · ${item.city || ''}</span>${item.visits.length > 1 ? `<span style="font-size:10px;background:#FAF0E6;color:var(--ui-theme);padding:1px 6px;border-radius:4px;font-weight:bold;">已訪 ${item.visits.length} 次</span>` : ''}</div>
-            ${ph}<h4 style="margin:0 0 2px;font-weight:bold;font-size:13px;color:var(--ui-text);" class="selectable-text">${item.name}</h4>
-            <div style="font-size:11px;margin-bottom:4px;"><b style="color:var(--marker-color);font-size:13px;">★ ${latest.rating.toFixed(1)}</b> ${rb}</div>
-            <p style="font-size:11px;color:var(--ui-text-muted);margin:0 0 6px;" class="selectable-text">${latest.review || '無心得'}</p>
-            <div style="display:flex;gap:3px;">
-              <a href="${infoUrl}" target="_blank" class="touch-btn" style="flex:1;background:#F0F9FF;color:#0369A1;border:1px solid #BAE6FD;border-radius:8px;padding:4px 0;font-size:10px;font-weight:bold;text-align:center;text-decoration:none;">ℹ️ 店家</a>
-              <button onclick="generatePolaroidCard('${item.id}', '${latest.visitId}')" class="touch-btn" style="flex:1;background:#FAF8F5;color:var(--ui-theme);border:1px solid #EAE3D9;border-radius:8px;padding:4px 0;font-size:10px;font-weight:bold;">📸 拍立得</button>
-              <button onclick="openEditModal('${item.id}', '${latest.visitId}')" class="touch-btn" style="flex:1;background:#FAF8F5;color:var(--ui-text);border:1px solid #EAE3D9;border-radius:8px;padding:4px 0;font-size:10px;font-weight:bold;">✏️ 編輯</button>
-            </div>
-          </div>`;
+        const content = `<div style="font-family:-apple-system,sans-serif;width:225px;"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:10px;background:var(--ui-theme-light);color:var(--ui-theme);padding:1px 6px;border-radius:4px;font-weight:bold;">${item.country || ''} · ${item.city || ''}</span>${item.visits.length > 1 ? `<span style="font-size:10px;background:#FAF0E6;color:var(--ui-theme);padding:1px 6px;border-radius:4px;font-weight:bold;">已訪 ${item.visits.length} 次</span>` : ''}</div>${ph}<h4 style="margin:0 0 2px;font-weight:bold;font-size:13px;color:var(--ui-text);" class="selectable-text">${item.name}</h4><div style="font-size:11px;margin-bottom:4px;"><b style="color:var(--marker-color);font-size:13px;">★ ${latest.rating.toFixed(1)}</b> ${rb}</div><p style="font-size:11px;color:var(--ui-text-muted);margin:0 0 6px;" class="selectable-text">${latest.review || '無心得'}</p><div style="display:flex;gap:3px;"><a href="${infoUrl}" target="_blank" class="touch-btn" style="flex:1;background:#F0F9FF;color:#0369A1;border:1px solid #BAE6FD;border-radius:8px;padding:4px 0;font-size:10px;font-weight:bold;text-align:center;text-decoration:none;">ℹ️ 店家</a><button onclick="generatePolaroidCard('${item.id}', '${latest.visitId}')" class="touch-btn" style="flex:1;background:#FAF8F5;color:var(--ui-theme);border:1px solid #EAE3D9;border-radius:8px;padding:4px 0;font-size:10px;font-weight:bold;">📸 拍立得</button><button onclick="openEditModal('${item.id}', '${latest.visitId}')" class="touch-btn" style="flex:1;background:#FAF8F5;color:var(--ui-text);border:1px solid #EAE3D9;border-radius:8px;padding:4px 0;font-size:10px;font-weight:bold;">✏️ 編輯</button></div></div>`;
         L.marker([item.lat, item.lng], { icon, recordId: item.id }).bindPopup(content).addTo(markersLayer);
       });
       const ub = document.getElementById("unmappedNoticeBar");
@@ -2273,25 +2268,11 @@
       btn.innerText = hidden ? `展開舊紀錄 (${box.getAttribute("data-count") || ""}) ▼` : `收合 ▲`;
     }
     function buildVisitBlockHtml(storeId, visit, ordinal, totalVisits, isLatest) {
-      const photos = getVisitPhotos(visit);
-      let ph = "";
+      const photos = getVisitPhotos(visit); let ph = "";
       if (photos.length === 1) ph = `<div onclick="openLightboxByData('${storeId}', '${visit.visitId}', 0)" class="touch-btn cursor-pointer rounded-2xl overflow-hidden bg-[#F5F0E8]/70 border border-[#F0EBE3] flex items-center justify-center p-1.5 max-h-72"><img src="${photos[0]}" class="max-h-68 max-w-full object-contain rounded-xl shadow-xs" /></div>`;
       else if (photos.length > 1) ph = `<div class="relative"><div class="flex space-x-2.5 overflow-x-auto no-scrollbar snap-x py-1">${photos.map((p, idx) => `<div onclick="openLightboxByData('${storeId}', '${visit.visitId}', ${idx})" class="touch-btn flex-shrink-0 w-[82%] h-52 snap-center rounded-2xl overflow-hidden bg-[#F5F0E8]/70 border border-[#F0EBE3] relative cursor-pointer flex items-center justify-center p-1.5"><img src="${p}" class="max-h-full max-w-full object-contain rounded-xl" /><span class="absolute bottom-2.5 right-2.5 bg-black/60 text-white text-[9px] font-bold px-2 py-0.5 rounded-full shadow-xs">${idx + 1} / ${photos.length}</span></div>`).join('')}</div><span class="text-[9px] text-sub block text-right mt-0.5 font-medium">👈 左右滑動 · 點擊看大圖</span></div>`;
       const ob = totalVisits > 1 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ${isLatest ? 'bg-theme text-white' : 'bg-[#EAE3D9] text-main'}">第 ${ordinal} 次${isLatest ? ' · 最新' : ''}</span>` : '';
-      return `
-        <div class="space-y-2">${ph}
-          <div class="bg-[#FAF8F5] p-3 rounded-xl border border-[#F0EBE3] space-y-1.5">
-            <div class="flex justify-between items-center gap-1 text-xs border-b border-[#F0EBE3] pb-1.5 flex-wrap">
-              <div class="flex items-center space-x-1.5 flex-wrap">${ob}<span class="font-black text-amber-500">★ ${Number(visit.rating || 0).toFixed(1)}</span><span class="text-sub text-[10px]">(${visit.date || '無日期'})</span>${visit.cost ? `<span class="text-sub text-[10px]">· $${visit.cost}</span>` : ''}${visit.revisit ? '<span class="text-theme font-bold text-[10px]">· 值得再訪 👍</span>' : ''}</div>
-              <div class="flex items-center space-x-1 flex-shrink-0">
-                <button type="button" onclick="generatePolaroidCard('${storeId}', '${visit.visitId}')" class="touch-btn text-theme bg-theme-light border border-theme px-2 py-0.5 rounded-lg text-[11px] font-bold active:scale-95 transition flex items-center whitespace-nowrap"><i class="fa-solid fa-camera mr-1 text-[10px]"></i>拍立得</button>
-                <button type="button" onclick="openEditModal('${storeId}', '${visit.visitId}')" class="touch-btn text-main bg-white border border-[#EAE3D9] px-2 py-0.5 rounded-lg text-[11px] font-bold active:scale-95 transition whitespace-nowrap">✏️ 編輯</button>
-                <button type="button" onclick="deleteSingleVisit('${storeId}', '${visit.visitId}')" title="移至回收桶" class="touch-btn text-gray-400 hover:text-red-500 p-1 text-xs"><i class="fa-solid fa-trash-can"></i></button>
-              </div>
-            </div>
-            <p class="text-xs text-main leading-relaxed font-medium selectable-text whitespace-pre-line">${visit.review || '無心得記錄'}</p>
-          </div>
-        </div>`;
+      return `<div class="space-y-2">${ph}<div class="bg-[#FAF8F5] p-3 rounded-xl border border-[#F0EBE3] space-y-1.5"><div class="flex justify-between items-center gap-1 text-xs border-b border-[#F0EBE3] pb-1.5 flex-wrap"><div class="flex items-center space-x-1.5 flex-wrap">${ob}<span class="font-black text-amber-500">★ ${Number(visit.rating || 0).toFixed(1)}</span><span class="text-sub text-[10px]">(${visit.date || '無日期'})</span>${visit.cost ? `<span class="text-sub text-[10px]">· $${visit.cost}</span>` : ''}${visit.revisit ? '<span class="text-theme font-bold text-[10px]">· 值得再訪 👍</span>' : ''}</div><div class="flex items-center space-x-1 flex-shrink-0"><button type="button" onclick="generatePolaroidCard('${storeId}', '${visit.visitId}')" class="touch-btn text-theme bg-theme-light border border-theme px-2 py-0.5 rounded-lg text-[11px] font-bold active:scale-95 transition flex items-center whitespace-nowrap"><i class="fa-solid fa-camera mr-1 text-[10px]"></i>拍立得</button><button type="button" onclick="openEditModal('${storeId}', '${visit.visitId}')" class="touch-btn text-main bg-white border border-[#EAE3D9] px-2 py-0.5 rounded-lg text-[11px] font-bold active:scale-95 transition whitespace-nowrap">✏️ 編輯</button><button type="button" onclick="deleteSingleVisit('${storeId}', '${visit.visitId}')" title="移至回收桶" class="touch-btn text-gray-400 hover:text-red-500 p-1 text-xs"><i class="fa-solid fa-trash-can"></i></button></div></div><p class="text-xs text-main leading-relaxed font-medium selectable-text whitespace-pre-line">${visit.review || '無心得記錄'}</p></div></div>`;
     }
 
     function renderListView() {
@@ -2347,30 +2328,13 @@
                   ${!hasCoords ? '<span class="bg-amber-100 text-amber-800 text-[9px] px-1.5 py-0.5 rounded font-bold whitespace-nowrap">📍 待補座標</span>' : ''}
                   ${(item.tags || []).map(t => `<span class="bg-gray-100 text-sub text-[9px] px-1.5 py-0.5 rounded font-medium whitespace-nowrap">#${t}</span>`).join('')}
                 </div>
-                <div class="flex items-center space-x-1.5 overflow-x-auto no-scrollbar py-0.5 flex-shrink-0">
-                  <a href="${infoUrl}" target="_blank" class="touch-btn text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-300 px-2.5 py-1 rounded-xl text-xs font-bold active:scale-95 transition flex items-center whitespace-nowrap flex-shrink-0 shadow-2xs"><i class="fa-solid fa-circle-info mr-1 text-[10px] text-sky-600"></i>店家</a>
-                </div>
+                <div class="flex items-center space-x-1.5 overflow-x-auto no-scrollbar py-0.5 flex-shrink-0"><a href="${infoUrl}" target="_blank" class="touch-btn text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-300 px-2.5 py-1 rounded-xl text-xs font-bold active:scale-95 transition flex items-center whitespace-nowrap flex-shrink-0 shadow-2xs"><i class="fa-solid fa-circle-info mr-1 text-[10px] text-sky-600"></i>店家</a></div>
               </div>
-              <div class="flex items-baseline space-x-1.5">
-                <h3 class="font-bold text-main text-base leading-snug break-words selectable-text flex-1 cursor-text">${item.name}</h3>
-                <button type="button" onclick="copyStoreText('${item.id}', 'name')" title="複製店名" class="touch-btn text-gray-400 hover:text-theme p-1 text-xs"><i class="fa-regular fa-copy"></i></button>
-              </div>
-              <div class="flex items-baseline space-x-1.5">
-                <p class="text-[11px] text-sub selectable-text flex-1 cursor-text">${item.address || '無詳細地址'}</p>
-                ${item.address ? `<button type="button" onclick="copyStoreText('${item.id}', 'address')" title="複製地址" class="touch-btn text-gray-400 hover:text-theme p-1 text-xs"><i class="fa-regular fa-copy"></i></button>` : ''}
-              </div>
+              <div class="flex items-baseline space-x-1.5"><h3 class="font-bold text-main text-base leading-snug break-words selectable-text flex-1 cursor-text">${item.name}</h3><button type="button" onclick="copyStoreText('${item.id}', 'name')" title="複製店名" class="touch-btn text-gray-400 hover:text-theme p-1 text-xs"><i class="fa-regular fa-copy"></i></button></div>
+              <div class="flex items-baseline space-x-1.5"><p class="text-[11px] text-sub selectable-text flex-1 cursor-text">${item.address || '無詳細地址'}</p>${item.address ? `<button type="button" onclick="copyStoreText('${item.id}', 'address')" title="複製地址" class="touch-btn text-gray-400 hover:text-theme p-1 text-xs"><i class="fa-regular fa-copy"></i></button>` : ''}</div>
             </div>
             ${buildVisitBlockHtml(item.id, primary.visit, primary.ordinal, total, primary.isLatest)}
-            ${older.length ? `
-              <div class="pt-1 space-y-2">
-                <div class="flex items-center justify-between bg-[#F7F3ED] px-3 py-1.5 rounded-xl border border-[#EAE3D9]">
-                  <span class="text-[11px] font-bold text-theme flex items-center"><i class="fa-solid fa-clock-rotate-left mr-1.5"></i> 歷次造訪紀錄（另 ${older.length} 筆）</span>
-                  <button type="button" id="toggleOlderBtn_${item.id}" onclick="toggleOlderVisits('${item.id}')" class="touch-btn text-[11px] text-sub hover:text-theme font-bold">收合 ▲</button>
-                </div>
-                <div id="olderVisits_${item.id}" data-count="${older.length}" class="space-y-3 border-l-2 border-[#E2D8CC] pl-2.5 ml-1">
-                  ${older.map(e => buildVisitBlockHtml(item.id, e.visit, e.ordinal, total, e.isLatest)).join('')}
-                </div>
-              </div>` : ''}
+            ${older.length ? `<div class="pt-1 space-y-2"><div class="flex items-center justify-between bg-[#F7F3ED] px-3 py-1.5 rounded-xl border border-[#EAE3D9]"><span class="text-[11px] font-bold text-theme flex items-center"><i class="fa-solid fa-clock-rotate-left mr-1.5"></i> 歷次造訪紀錄（另 ${older.length} 筆）</span><button type="button" id="toggleOlderBtn_${item.id}" onclick="toggleOlderVisits('${item.id}')" class="touch-btn text-[11px] text-sub hover:text-theme font-bold">收合 ▲</button></div><div id="olderVisits_${item.id}" data-count="${older.length}" class="space-y-3 border-l-2 border-[#E2D8CC] pl-2.5 ml-1">${older.map(e => buildVisitBlockHtml(item.id, e.visit, e.ordinal, total, e.isLatest)).join('')}</div></div>` : ''}
             ${hiddenOther > 0 ? `<div class="flex items-center justify-between text-[10px] text-sub bg-[#FAF8F5] px-2.5 py-1 rounded-lg border border-dashed border-[#EAE3D9]"><span>另有 ${hiddenOther} 筆其他篩選條件外的造訪紀錄</span><button type="button" onclick="setYearFilter('all'); document.getElementById('filterRating').value='all'; renderListView();" class="text-theme font-bold underline">顯示全部紀錄</button></div>` : ''}
             <div class="flex justify-between items-center text-[11px] text-sub pt-1 border-t border-[#F5F0E8]">
               <button onclick="deleteRestaurant('${item.id}')" class="touch-btn text-sub hover:text-red-500 flex items-center space-x-1 font-medium"><i class="fa-solid fa-trash-can"></i><span>刪除地點</span></button>
@@ -2380,17 +2344,17 @@
       }).join('');
     }
 
-    // ==================== 日記表單、星等與分頁切換 ====================
     function openManualAddModal() {
       unlockingWishId = null; currentModalMode = 'CREATE'; pendingLocation = null; uploadedPhotosList = [];
       document.getElementById("modalMainTitle").innerText = "記錄新地點"; document.getElementById("modalSubTitle").innerText = "記下此時此刻的感動";
       document.getElementById("inputStoreName").value = ""; document.getElementById("inputCountry").value = "台灣";
       document.getElementById("inputCity").value = "新竹市"; document.getElementById("inputStoreAddress").value = "";
-      document.getElementById("inputCoords").value = ""; document.getElementById("geoStatusText").innerText = "可選擇方法一自動查找、方法二貼座標或智慧抓取，或方法三現場定位";
+      document.getElementById("inputCoords").value = ""; document.getElementById("geoStatusText").innerText = "可用開源圖資自動搜尋，或展開下方小地圖直接點選位置";
+      document.getElementById("geoStatusText").className = "text-[10px] text-center font-bold text-sub pt-0.5";
       document.getElementById("inputDate").value = new Date().toISOString().split("T")[0];
       document.getElementById("inputTags").value = ""; document.getElementById("inputReview").value = ""; document.getElementById("inputCost").value = "";
       document.getElementById("inputRevisit").checked = true; document.getElementById("modalDeleteBtn").classList.add("hidden");
-      renderPhotosThumbnails(); renderModalQuickTagChips(); setRating(4.5); document.getElementById("entryModal").classList.remove("hidden");
+      hideGeoHelpers(); renderPhotosThumbnails(); renderModalQuickTagChips(); setRating(4.5); document.getElementById("entryModal").classList.remove("hidden");
     }
     function openRevisitModal(storeId) {
       unlockingWishId = null; const store = appData.find(s => s.id === storeId); if (!store) return;
@@ -2401,11 +2365,12 @@
       document.getElementById("inputCity").value = store.city || ""; document.getElementById("inputStoreAddress").value = store.address || "";
       document.getElementById("inputCoords").value = store.lat ? `${store.lat.toFixed(5)}, ${store.lng.toFixed(5)}` : '';
       document.getElementById("geoStatusText").innerText = store.lat ? `✅ 目前座標: (${store.lat.toFixed(4)}, ${store.lng.toFixed(4)})` : '尚未設定座標';
+      document.getElementById("geoStatusText").className = "text-[10px] text-center font-bold text-sub pt-0.5";
       document.getElementById("inputReview").value = ""; document.getElementById("inputCost").value = store.visits[0]?.cost || "";
       document.getElementById("inputDate").value = new Date().toISOString().split("T")[0];
       document.getElementById("inputTags").value = (store.tags || []).join(', ');
       document.getElementById("inputRevisit").checked = true; document.getElementById("modalDeleteBtn").classList.add("hidden");
-      uploadedPhotosList = []; renderPhotosThumbnails(); renderModalQuickTagChips(); setRating(5.0);
+      uploadedPhotosList = []; hideGeoHelpers(); renderPhotosThumbnails(); renderModalQuickTagChips(); setRating(5.0);
       document.getElementById("entryModal").classList.remove("hidden");
     }
     function openEditModal(storeId, visitId) {
@@ -2418,12 +2383,14 @@
       document.getElementById("inputCity").value = store.city || "新竹市"; document.getElementById("inputStoreAddress").value = store.address || "";
       document.getElementById("inputCoords").value = store.lat ? `${store.lat.toFixed(5)}, ${store.lng.toFixed(5)}` : '';
       document.getElementById("geoStatusText").innerText = store.lat ? `目前座標: (${store.lat.toFixed(4)}, ${store.lng.toFixed(4)})` : '尚未設定座標';
+      document.getElementById("geoStatusText").className = "text-[10px] text-center font-bold text-sub pt-0.5";
       document.getElementById("inputReview").value = visit.review || ""; document.getElementById("inputCost").value = visit.cost || "";
       document.getElementById("inputDate").value = visit.date; document.getElementById("inputTags").value = (store.tags || []).join(', ');
       document.getElementById("inputRevisit").checked = visit.revisit !== false; document.getElementById("modalDeleteBtn").classList.remove("hidden");
-      renderPhotosThumbnails(); renderModalQuickTagChips(); setRating(visit.rating); document.getElementById("entryModal").classList.remove("hidden");
+      hideGeoHelpers(); renderPhotosThumbnails(); renderModalQuickTagChips(); setRating(visit.rating);
+      document.getElementById("entryModal").classList.remove("hidden");
     }
-    function closeModal() { document.getElementById("entryModal").classList.add("hidden"); unlockingWishId = null; }
+    function closeModal() { document.getElementById("entryModal").classList.add("hidden"); unlockingWishId = null; hideGeoHelpers(); }
     function buildStarsUI() {
       const c = document.getElementById("starContainer"); c.innerHTML = "";
       for (let i = 1; i <= 5; i++) {
@@ -2453,18 +2420,11 @@
       else if (tab === 'list') { document.getElementById("listView").classList.remove("hidden"); document.getElementById("tabListBtn").className = act; renderListView(); }
       else if (tab === 'wishlist') { document.getElementById("wishlistView").classList.remove("hidden"); document.getElementById("tabWishBtn").className = act; renderWishlistView(); }
     }
-    function locateUser() {
-      if (!navigator.geolocation) return alert("手機不支援 GPS 定位");
-      navigator.geolocation.getCurrentPosition((pos) => { if (map) map.flyTo([pos.coords.latitude, pos.coords.longitude], 15); });
-    }
-    function toggleBackupMenu() {
-      updateBackupReminderUI(); updateSystemMenuCounts();
-      document.getElementById("backupMenu").classList.toggle("hidden");
-    }
+    function locateUser() { if (!navigator.geolocation) return alert("手機不支援 GPS 定位"); navigator.geolocation.getCurrentPosition((pos) => { if (map) map.flyTo([pos.coords.latitude, pos.coords.longitude], 15); }); }
+    function toggleBackupMenu() { updateBackupReminderUI(); updateSystemMenuCounts(); document.getElementById("backupMenu").classList.toggle("hidden"); }
 
     window.onload = initApp;
   </script>
 </body>
 </html>
-
 ​
